@@ -8,3 +8,7 @@ frontend/dist/
 .vscode/
 *.iml
 .DS_Store
+
+# ambiente local (scripts/dev.sh)
+.env.worktree
+.run/

@@ -1,0 +1,57 @@
+# Processo com IA
+
+Registro do desenvolvimento assistido por IA (Claude Code): os principais pedidos, onde a IA
+errou, como o erro foi percebido e qual regra nasceu dele (FT-04).
+
+## 1. Levantamento antes do contexto
+
+**Pedido:** analisar o desafio e o código antes de escrever qualquer regra.
+
+**Como:** leitura dos use cases, factories, data providers, entidades, changelogs e testes
+existentes. Cada fato que virou regra foi conferido no código (ex.: `grep` confirmando que nenhum
+arquivo do `domain` importa `org.springframework` e que `jakarta.persistence` só aparece em
+`domain/entity`).
+
+**O que o levantamento corrigiu:**
+- O enunciado diz "domínio livre de framework", mas as entidades do domínio usam JPA. A regra
+  descreve o projeto como ele é (ARQ-04: JPA permitido **só** em `domain/entity`) em vez de
+  repetir a frase do enunciado.
+- O `application.yml` sugere "veja o padrão usado em outras configurações" para
+  `@ConfigurationProperties`, mas não existe nenhuma no projeto. Isso entrou como **decisão**
+  (`mensageria.md`, MSG-04), não como padrão existente.
+- O `CriarCompraDiretaUseCaseTest` mocka o extended use case, não só as portas. Por isso a regra
+  de testes (TST-05) diz "mockar as dependências injetadas", e não "só as portas".
+- As compras da carga inicial têm prazo de proposta vencido (10/2026), o que motivou PER-08 e a
+  skill `preparar-demo`.
+
+## 2. Regras executáveis
+
+**Pedido:** transformar as regras de arquitetura em teste.
+
+**Como:** `ArquiteturaTest` e `ConvencaoDeTestesTest` (ArchUnit), cada regra citando o ID da rule
+no `because`. Validação em dois sentidos:
+- passam no código original (prova de que descrevem o projeto real);
+- falham com uma violação injetada de propósito: um `@Service` no `PublicarCompraDiretaUseCase`
+  disparou ARQ-03 e DI-01, com a mensagem apontando o arquivo de regra.
+
+## 3. Erro da IA: script de ambiente "travando"
+
+**Pedido:** script único para subir o ambiente da main ou de qualquer worktree.
+
+**Erro:** a primeira versão de `scripts/dev.sh subir` subia backend e frontend, mas o comando
+nunca retornava quando a saída passava por um pipe (`scripts/dev.sh subir | tail`). Ficou
+pendurado até estourar o timeout de 10 minutos.
+
+**Como foi percebido:** em vez de aumentar o timeout ou matar e tentar de novo, o diagnóstico
+olhou a árvore de processos (`ps --forest`): os servidores estavam no ar (logs com `Started`), e
+sobravam processos `bash scripts/dev.sh subir` órfãos.
+
+**Causa raiz:** `( cd dir && setsid nohup cmd >log & )` coloca em background a *lista*
+`cd && setsid…`. Um bash intermediário fica esperando o comando e herda o stdout original (o
+pipe). O leitor do pipe nunca recebe EOF.
+
+**Correção:** `(cd dir && exec setsid nohup cmd) </dev/null >log 2>&1 &`. Redireciona o subshell
+inteiro, e o `exec` elimina o bash intermediário. Reexecutado com pipe: retorna em ~14 s.
+
+**Regra que nasceu:** seção "Armadilhas" da skill `subir-ambiente`, com o porquê, e o comentário
+no próprio `scripts/dev.sh`.

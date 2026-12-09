@@ -1,3 +1,5 @@
+name: compra-direta-desafio
+
 services:
   postgres:
     image: postgres:16-alpine
