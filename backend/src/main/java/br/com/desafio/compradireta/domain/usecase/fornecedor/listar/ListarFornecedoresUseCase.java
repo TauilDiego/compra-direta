@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IFornecedorDataProvider;
-import br.com.desafio.compradireta.domain.usecase.fornecedor.listar.converter.FornecedorOutputConverter;
+import br.com.desafio.compradireta.domain.usecase.fornecedor.dto.FornecedorOutput;
+import br.com.desafio.compradireta.domain.usecase.fornecedor.dto.FornecedorOutputConverter;
 import lombok.Builder;
 
 @Builder

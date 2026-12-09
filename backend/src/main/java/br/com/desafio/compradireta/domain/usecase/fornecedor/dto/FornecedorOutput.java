@@ -1,4 +1,4 @@
-package br.com.desafio.compradireta.domain.usecase.fornecedor.listar;
+package br.com.desafio.compradireta.domain.usecase.fornecedor.dto;
 
 import br.com.desafio.compradireta.domain.constant.TipoFornecedor;
 import lombok.AllArgsConstructor;

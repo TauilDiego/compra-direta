@@ -1,7 +1,6 @@
-package br.com.desafio.compradireta.domain.usecase.fornecedor.listar.converter;
+package br.com.desafio.compradireta.domain.usecase.fornecedor.dto;
 
 import br.com.desafio.compradireta.domain.entity.entities.Fornecedor;
-import br.com.desafio.compradireta.domain.usecase.fornecedor.listar.FornecedorOutput;
 
 public final class FornecedorOutputConverter {
 

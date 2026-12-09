@@ -8,6 +8,7 @@ import br.com.desafio.compradireta.domain.interfaces.dataprovider.IFornecedorDat
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.INotificacaoFornecedorDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IUnidadeCompradoraDataProvider;
 import br.com.desafio.compradireta.domain.usecase.categoriacompra.listar.ListarCategoriasCompraUseCase;
+import br.com.desafio.compradireta.domain.usecase.fornecedor.buscar.BuscarFornecedorUseCase;
 import br.com.desafio.compradireta.domain.usecase.fornecedor.listar.ListarFornecedoresUseCase;
 import br.com.desafio.compradireta.domain.usecase.notificacao.listar.ListarNotificacoesPorCompraUseCase;
 import br.com.desafio.compradireta.domain.usecase.unidadecompradora.listar.ListarUnidadesCompradorasUseCase;
@@ -18,6 +19,13 @@ public class DominioUseCaseFactory {
     @Bean
     public ListarFornecedoresUseCase listarFornecedoresUseCase(IFornecedorDataProvider fornecedorDataProvider) {
         return ListarFornecedoresUseCase.builder()
+                .fornecedorDataProvider(fornecedorDataProvider)
+                .build();
+    }
+
+    @Bean
+    public BuscarFornecedorUseCase buscarFornecedorUseCase(IFornecedorDataProvider fornecedorDataProvider) {
+        return BuscarFornecedorUseCase.builder()
                 .fornecedorDataProvider(fornecedorDataProvider)
                 .build();
     }
