@@ -1,0 +1,85 @@
+# Testes
+
+Escopo: `backend/src/test/java/**`
+Leia quando: escrever ou alterar testes.
+Verificação automática: `ConvencaoDeTestesTest` (TST-03).
+
+## Regras
+
+- **TST-01 · Espelho do pacote.** O teste de `X` DEVE se chamar `XTest` e ficar no mesmo pacote de
+  `X`, só que em `src/test/java`.
+- **TST-02 · Unitário, sem Spring.** Teste de use case, extended use case, estratégia e adapter
+  DEVE ser unitário: `@ExtendWith(MockitoExtension.class)` quando há mock, nada de
+  `@SpringBootTest`, banco ou broker. O objeto testado é montado no `@BeforeEach setUp()` pelo
+  mesmo builder ou construtor que a factory usa.
+- **TST-03 · Nome.** Método de teste DEVE seguir `deve<Comportamento>Quando<Cenario>Test`, como em
+  `deveLancarNegocioExceptionQuandoCompraNaoEstaEmRascunhoTest`.
+- **TST-04 · AAA por linha em branco.** Arrange, Act e Assert separados por **uma linha em branco**,
+  sem comentários `// arrange`, `// act` ou `// assert`.
+- **TST-05 · O que mockar.** `@Mock` só para as dependências injetadas no objeto testado: portas
+  (`I*DataProvider`, `I*Integration`) e extended use cases. Entidades (montadas por `builder()`),
+  `Validator`, converters e enums são usados **de verdade**.
+- **TST-06 · Stubs de salvar.** Para `salvar`, devolver o próprio argumento:
+  `when(dp.salvar(any(X.class))).thenAnswer(invocation -> invocation.getArgument(0));`.
+- **TST-07 · Asserções.** JUnit 5 (`assertEquals`, `assertThrows`, `assertDoesNotThrow`,
+  `assertTrue`) e Mockito (`verify`, `never()`, `ArgumentCaptor`). NÃO adicione AssertJ, Hamcrest
+  ou outra biblioteca (a dependência exige pedido, ver `AGENTS.md`).
+- **TST-08 · Cobertura mínima por classe nova.** Um teste do caminho feliz + um teste para cada
+  `Validator`/exceção que a classe lança. Se a classe decide algo (estratégia, idempotência), um
+  teste por ramo da decisão.
+- **TST-09 · Efeito colateral é verificado.** Quando o resultado de um método é um efeito (salvar,
+  publicar), o teste DEVE verificar o efeito com `verify` ou `ArgumentCaptor`, não só a ausência
+  de exceção. Quando o efeito NÃO deve acontecer (idempotência, validação falhou), `verify(...,
+  never())`.
+- **TST-10 · Dados auxiliares.** Montagem repetida de entidades vai num método `private` no fim da
+  classe (`compraDiretaEmRascunho(...)`, `compraDiretaPublicadaComConvidado(...)`).
+
+## Comandos
+
+```bash
+cd backend
+mvn test                                                  # tudo
+mvn test -Dtest=RegistrarPropostaUseCaseTest              # uma classe
+mvn test -Dtest='RegistrarPropostaUseCaseTest#deveLancarNegocioExceptionQuandoFornecedorJaEnviouPropostaTest'
+```
+
+## Exemplo correto
+
+`domain/usecase/compradireta/publicar/PublicarCompraDiretaUseCaseTest.java`:
+
+```java
+@ExtendWith(MockitoExtension.class)
+class PublicarCompraDiretaUseCaseTest {
+    @Mock
+    private ICompraDiretaDataProvider compraDiretaDataProvider;
+    private PublicarCompraDiretaUseCase publicarCompraDiretaUseCase;
+
+    @BeforeEach
+    void setUp() {
+        publicarCompraDiretaUseCase = PublicarCompraDiretaUseCase.builder()
+                .compraDiretaDataProvider(compraDiretaDataProvider)
+                .build();
+    }
+
+    @Test
+    void devePublicarCompraDiretaQuandoCompraEmRascunhoTest() {
+        CompraDireta compraDireta = compraDiretaEmRascunho(fornecedor);
+        when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
+        when(compraDiretaDataProvider.salvar(any(CompraDireta.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CompraDiretaResumoOutput output = publicarCompraDiretaUseCase.executar(10L);
+
+        assertEquals(StatusCompraDireta.PUBLICADA, output.getStatus());
+    }
+```
+
+## Contraexemplo
+
+```java
+@SpringBootTest                                  // TST-02: sobe contexto, banco e broker para testar um if
+class ApurarVencedorTest {
+    @Test
+    void testApurar() {                          // TST-03
+        // arrange                               // TST-04
+        Validator validator = mock(Validator.class);   // TST-05: Validator é usado de verdade
+```

@@ -1,0 +1,92 @@
+# Use cases
+
+Escopo: `backend/src/main/java/br/com/desafio/compradireta/domain/usecase/**`
+Leia quando: criar ou alterar use case, Input, Output, converter ou extended use case.
+Atalho: skill `novo-use-case`.
+
+## Regras
+
+- **UC-01 · Um pacote por ação.** Use case DEVE morar em `domain/usecase/<agregado>/<acao>/`,
+  com o nome `<Acao><Agregado>UseCase`, verbo no infinitivo: `CriarCompraDiretaUseCase`,
+  `ListarPropostasPorCompraUseCase`, `ApurarVencedorCompraDiretaUseCase`. Input, Output e
+  `converter/` da ação ficam no mesmo pacote.
+- **UC-02 · Montagem por builder.** Use case DEVE ser classe concreta anotada com `@Builder`
+  (Lombok), com as dependências como campos `private final`, tipados pela **interface** da porta
+  ou do extended use case. NÃO DEVE ter construtor escrito à mão, setter nem anotação Spring.
+- **UC-03 · Um ponto de entrada.** O único método público, fora o `builder()` gerado pelo Lombok,
+  DEVE ser `executar(...)`; o resto é `private`. Recebe um
+  `Long id` quando só precisa do id (`PublicarCompraDiretaUseCase#executar(Long)`) e um `Input`
+  quando há mais de um campo (`CriarCompraDiretaUseCase#executar(CriarCompraDiretaInput)`).
+- **UC-04 · Devolve Output, nunca entidade.** `executar` DEVE devolver um `Output` (ou `List` de
+  Output), montado por um converter. Ações que mudam o status de uma compra devolvem
+  `CompraDiretaResumoOutput` via `CompraDiretaResumoOutputConverter.converter(...)`.
+- **UC-05 · Validação.** Regra violada DEVE usar `Validator.isTrue / notNull / notBlank`, que lança
+  `NegocioException`. Recurso inexistente DEVE usar
+  `.orElseThrow(() -> new RecursoNaoEncontradoException("<Recurso> não encontrada"))`. Mensagens em
+  português, legíveis pelo usuário final (aparecem na tela). NÃO DEVE lançar
+  `IllegalArgumentException`, `RuntimeException` genérica nem exceção nova sem necessidade.
+- **UC-06 · Ordem dentro de `executar`.** Buscar o agregado (404) → validar status e regras (422) →
+  alterar → `salvar` pelo data provider → converter. Exemplo: `CancelarCompraDiretaUseCase`.
+- **UC-07 · Input.** Classe com `@Getter @Setter @NoArgsConstructor @AllArgsConstructor`. É mutável
+  porque o controller completa o id com setter. Sem lógica.
+- **UC-08 · Output.** Classe com `@Getter @Builder @AllArgsConstructor`, imutável. Sem lógica.
+- **UC-09 · Converter.** `public final class <Algo>Converter` com construtor privado e método
+  `public static <Destino> converter(<Origem>)`. Fica em `<acao>/converter/`, ou em
+  `<agregado>/dto/` quando o DTO é compartilhado entre ações
+  (`CompraDiretaResumoOutputConverter`).
+- **UC-12 · DTO usado por mais de uma ação mora em `dto/`.** Uma ação NÃO DEVE importar Input,
+  Output ou converter do pacote de outra ação. Se uma ação nova precisa de um Output que hoje está
+  em `<agregado>/<outra-acao>/`, ele (e o converter) DEVE ser movido para `<agregado>/dto/`, como
+  `proposta/dto/PropostaOutput`, usado por `listar` e `registrar`. Esse movimento é parte da
+  tarefa, não refatoração fora de escopo.
+- **UC-10 · Extended use case.** Regra de domínio reaproveitável e **sem efeito colateral** (não
+  acessa data provider nem integração) DEVE ser um extended use case: interface
+  `I<Acao><Agregado>ExtendedUseCase` + `<Acao><Agregado>ExtendedUseCaseImpl` com `@Builder`, em
+  `domain/usecase/extended/<agregado>/<acao>/`, com bean em `ExtendedUseCaseFactory`. Quem usa
+  recebe a interface. Exemplo: `IValidarRegrasCompraDiretaExtendedUseCase`.
+- **UC-11 · Sem `if`/`switch` por enum de domínio para escolher algoritmo.** Quando o
+  comportamento varia por `CriterioJulgamento` (ou outro enum), a variação DEVE ser uma estratégia
+  polimórfica (ver "Decisões"). NÃO DEVE crescer uma cadeia de `if`/`switch` no use case.
+
+## Exemplo correto
+
+`domain/usecase/compradireta/cancelar/CancelarCompraDiretaUseCase.java`:
+
+```java
+@Builder
+public class CancelarCompraDiretaUseCase {
+    private final ICompraDiretaDataProvider compraDiretaDataProvider;
+
+    public CompraDiretaResumoOutput executar(CancelarCompraDiretaInput input) {
+        CompraDireta compraDireta = compraDiretaDataProvider.buscarPorId(input.getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Compra direta não encontrada"));
+        Validator.isTrue(compraDireta.getStatus() != StatusCompraDireta.HOMOLOGADA
+                        && compraDireta.getStatus() != StatusCompraDireta.CANCELADA,
+                "Compras diretas homologadas ou já canceladas não podem ser canceladas");
+        ...
+        return CompraDiretaResumoOutputConverter.converter(compraDiretaDataProvider.salvar(compraDireta));
+    }
+}
+```
+
+## Contraexemplo
+
+```java
+@Service                                   // UC-02: anotação Spring no domínio
+public class PublicarCompraDireta {        // UC-01: sem o sufixo UseCase
+    @Autowired ICompraDiretaDataProvider dp;
+    public CompraDireta publicar(Long id) {          // UC-03 e UC-04: nome e retorno errados
+        CompraDireta c = dp.buscarPorId(id).get();   // UC-05: NoSuchElementException vira 500, não 404
+        if (c.getStatus() != RASCUNHO) throw new RuntimeException("erro");  // UC-05
+```
+
+## Decisões
+
+Padrões que este projeto adota a partir do desafio. Quando a implementação existir, o exemplo real
+passa a ser o arquivo dela.
+
+- **Estratégia por critério de julgamento.** Interface de estratégia no domínio, uma implementação
+  por critério, sem estado e com `@Builder`, e um resolvedor que recebe a lista de estratégias e
+  indexa por `CriterioJulgamento`. Ficam em `domain/usecase/extended/compradireta/<acao>/`, ao lado
+  do extended use case, porque também são regra pura sem efeito colateral. Quem usa recebe o
+  resolvedor. Um critério novo = uma classe nova + um `@Bean`, sem tocar no use case.
