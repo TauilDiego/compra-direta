@@ -17,9 +17,11 @@ Verificação automática: `ArquiteturaTest` (o ID da regra aparece na mensagem 
   "puro" nem mappers entidade↔domínio.
 - **ARQ-05 · O adapter não conhece a application.** `adapter/**` NÃO DEVE importar
   `application/**`. Quem liga adapter e domínio são as factories.
-- **ARQ-06 · Controller fino.** O controller DEVE receber o `Input` do use case como
-  `@RequestBody`, completar com o `@PathVariable` via setter (`input.setId(id)`), chamar
-  `executar` e embrulhar o `Output` em `ResponseEntity`. NÃO DEVE conter regra de negócio,
+- **ARQ-06 · Controller fino.** O controller DEVE chamar `executar` e embrulhar o `Output` em
+  `ResponseEntity`. A entrada segue a assinatura do use case (UC-03): se ele recebe `Long id`,
+  o controller passa o `@PathVariable Long id` direto (`CompraDiretaController#buscar`); se recebe
+  um `Input`, o controller o recebe como `@RequestBody` e completa o id do path com setter
+  (`CompraDiretaController#cancelar`: `input.setId(id)`). NÃO DEVE conter regra de negócio,
   validação nem acesso a data provider. Não existe DTO de request separado.
 - **ARQ-07 · Exceções de domínio viram HTTP em um lugar só.** `NegocioException` → 422,
   `RecursoNaoEncontradoException` → 404, qualquer outra → 500, tudo em

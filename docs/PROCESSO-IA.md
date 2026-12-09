@@ -55,3 +55,30 @@ inteiro, e o `exec` elimina o bash intermediário. Reexecutado com pipe: retorna
 
 **Regra que nasceu:** seção "Armadilhas" da skill `subir-ambiente`, com o porquê, e o comentário
 no próprio `scripts/dev.sh`.
+
+## 4. Teste às cegas das regras
+
+**Pedido:** validar se uma IA *sem nenhum contexto da conversa* segue o projeto só com o
+`AGENTS.md`.
+
+**Como:** worktree isolada criada com `scripts/dev.sh worktree-nova teste-cego` (banco, vhost e
+portas próprios). Um agente novo recebeu só o caminho da worktree, a instrução "leia o
+`AGENTS.md` e siga" e a tarefa `GET /api/fornecedores/{id}` com teste. A branch
+`feat/teste-cego` foi mantida como evidência (não mergeada).
+
+**Resultado, conferido no diff e não só no relato:** o código saiu no padrão. Pacote por ação,
+`@Builder`, `executar`, `orElseThrow(RecursoNaoEncontradoException)`, bean em
+`DominioUseCaseFactory`, controller fino, teste `deve...Quando...Test` com AAA, commit
+`feat(fornecedor): ...`. Ele aplicou a UC-12 sozinho (moveu `FornecedorOutput` para
+`fornecedor/dto/`), subiu o backend da worktree na `:8090` em paralelo à main na `:8080` e
+derrubou só o dela. 31 testes passando, curl com 200 e 404.
+
+**O que o teste revelou nas regras** (ajustadas no mesmo commit deste registro):
+
+| Ambiguidade apontada | Ajuste |
+|---|---|
+| ARQ-06 só previa `@RequestBody` + setter; um GET por id não tem corpo | ARQ-06 segue a assinatura do use case: `Long id` → `@PathVariable` direto |
+| UC-05 dava o modelo "não encontrada", sem dizer como concordar o gênero | modelo "não encontrado(a)", com exemplos dos dois gêneros |
+| FT-08 (escopo mínimo) parecia conflitar com UC-12 (mover DTO) | FT-08 ganhou a exceção explícita: o que uma regra exige é escopo |
+| Nenhuma regra dizia se controller tem teste | TST-11: controller não tem teste unitário; HTTP é verificado por curl |
+| `AGENTS.md` mostrava `mvn ...` sem dizer "via mise" nem "em worktree use o script" | nota nos Comandos |

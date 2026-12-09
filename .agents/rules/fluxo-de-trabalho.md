@@ -26,7 +26,9 @@ Leia quando: sempre, antes de começar.
 - **FT-07 · Ambiente isolado.** Ferramentas só via `mise.toml`, infraestrutura só via
   `docker compose`. NÃO DEVE usar `sudo` nem instalar nada globalmente.
 - **FT-08 · Escopo mínimo.** NÃO DEVE refatorar, renomear ou reformatar código fora do escopo da
-  tarefa. Melhoria vista de passagem vira sugestão no relato, não alteração.
+  tarefa. Melhoria vista de passagem vira sugestão no relato, não alteração. Exceção: o que uma
+  regra exige como parte da tarefa (ex.: mover um DTO para `dto/` por UC-12) é escopo, não
+  refatoração.
 - **FT-09 · Comunicação.** Relato curto, em português, em linguagem direta: o que mudou, a
   evidência e o que ficou em aberto. Ao rodar algo demorado ou que altere estado (banco, fila,
   processos), diga antes o que vai fazer.

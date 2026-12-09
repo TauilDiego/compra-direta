@@ -33,6 +33,10 @@ Verificação automática: `ConvencaoDeTestesTest` (TST-03).
   never())`.
 - **TST-10 · Dados auxiliares.** Montagem repetida de entidades vai num método `private` no fim da
   classe (`compraDiretaEmRascunho(...)`, `compraDiretaPublicadaComConvidado(...)`).
+- **TST-11 · Controller não tem teste unitário.** O projeto não testa controllers (eles só
+  delegam, ARQ-06). O mapeamento HTTP (status, corpo de erro do `GeneralExceptionHandler`) é
+  verificado subindo o backend e chamando com `curl` (Definição de pronto, item 5). NÃO crie
+  teste de controller com `@WebMvcTest`/MockMvc sem pedido.
 
 ## Comandos
 

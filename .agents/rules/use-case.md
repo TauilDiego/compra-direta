@@ -22,7 +22,8 @@ Atalho: skill `novo-use-case`.
   `CompraDiretaResumoOutput` via `CompraDiretaResumoOutputConverter.converter(...)`.
 - **UC-05 · Validação.** Regra violada DEVE usar `Validator.isTrue / notNull / notBlank`, que lança
   `NegocioException`. Recurso inexistente DEVE usar
-  `.orElseThrow(() -> new RecursoNaoEncontradoException("<Recurso> não encontrada"))`. Mensagens em
+  `.orElseThrow(() -> new RecursoNaoEncontradoException("<Recurso> não encontrado(a)"))`, com o
+  gênero do recurso ("Compra direta não encontrada", "Fornecedor não encontrado"). Mensagens em
   português, legíveis pelo usuário final (aparecem na tela). NÃO DEVE lançar
   `IllegalArgumentException`, `RuntimeException` genérica nem exceção nova sem necessidade.
 - **UC-06 · Ordem dentro de `executar`.** Buscar o agregado (404) → validar status e regras (422) →
