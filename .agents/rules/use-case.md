@@ -83,11 +83,23 @@ public class PublicarCompraDireta {        // UC-01: sem o sufixo UseCase
 
 ## Decisões
 
-Padrões que este projeto adota a partir do desafio. Quando a implementação existir, o exemplo real
-passa a ser o arquivo dela.
+Padrões que este projeto adotou a partir do desafio.
 
-- **Estratégia por critério de julgamento.** Interface de estratégia no domínio, uma implementação
-  por critério, sem estado e com `@Builder`, e um resolvedor que recebe a lista de estratégias e
-  indexa por `CriterioJulgamento`. Ficam em `domain/usecase/extended/compradireta/<acao>/`, ao lado
-  do extended use case, porque também são regra pura sem efeito colateral. Quem usa recebe o
-  resolvedor. Um critério novo = uma classe nova + um `@Bean`, sem tocar no use case.
+- **Estratégia por critério de julgamento** (Feature 2). Em
+  `domain/usecase/extended/compradireta/apurarvencedor/`, ao lado do extended use case, porque
+  também é regra pura sem efeito colateral:
+  - `IApurarVencedorStrategy`: `getCriterioJulgamento()` + `Proposta apurar(List<Proposta>)`. O
+    contrato "devolva a vencedora ou lance `NegocioException`" acomoda tanto quem compara quanto
+    quem só valida.
+  - `ApurarVencedorPorComparacaoStrategy` (abstrata): base de quem disputa por um valor (valor em
+    disputa + ordem do melhor para o pior; empate → a proposta enviada primeiro vence).
+    Implementações: `ApurarVencedorMenorPrecoStrategy` e `ApurarVencedorMaiorDescontoStrategy`.
+  - `ApurarVencedorNaoSeAplicaStrategy`: não compara, valida exatamente 1 proposta.
+  - `ApurarVencedorStrategyResolver`: recebe a lista de estratégias, indexa por critério (recusa
+    critério duplicado na subida) e resolve com `NegocioException` se faltar estratégia.
+  - Nome: `<Acao><Variante>Strategy`, com `I` só na interface (não há um único `Impl`).
+  - Montagem: um `@Bean` por estratégia (retorno `IApurarVencedorStrategy`) e o resolvedor
+    recebendo `List<IApurarVencedorStrategy>`, em `ExtendedUseCaseFactory`.
+  - **Critério novo:** valor no enum `CriterioJulgamento` + uma classe `...Strategy` + um `@Bean`.
+    Use case e resolvedor não mudam. O `ArquiteturaTest` (UC-11) impede o use case de conhecer
+    uma estratégia concreta.

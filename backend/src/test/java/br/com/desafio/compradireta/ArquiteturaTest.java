@@ -6,6 +6,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -15,6 +16,8 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.IApurarVencedorStrategy;
 
 /**
  * Versão executável das regras de .agents/rules/. Cada regra cita o ID correspondente no
@@ -83,6 +86,14 @@ class ArquiteturaTest {
             .that().haveSimpleNameEndingWith("DataProviderImpl")
             .should().resideInAPackage("..adapter.gateway.dataprovider..")
             .because("PA-03: implementações de porta ficam em adapter/gateway/dataprovider (portas-e-adapters.md)");
+
+    @ArchTest
+    static final ArchRule useCaseNaoConheceEstrategiaConcreta = noClasses()
+            .that().resideInAPackage("..domain.usecase..")
+            .and().resideOutsideOfPackage("..domain.usecase.extended..")
+            .should().dependOnClassesThat(JavaClass.Predicates.assignableTo(IApurarVencedorStrategy.class)
+                    .and(DescribedPredicate.not(JavaClass.Predicates.INTERFACES)))
+            .because("UC-11: o use case escolhe a estratégia pelo resolvedor, nunca por classe concreta (use-case.md)");
 
     private static ArchCondition<JavaClass> terMetodoPublicoChamado(String nome) {
         return new ArchCondition<>("ter um método público chamado " + nome) {
