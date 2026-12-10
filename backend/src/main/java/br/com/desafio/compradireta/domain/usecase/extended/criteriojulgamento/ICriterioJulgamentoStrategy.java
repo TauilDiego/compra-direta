@@ -13,6 +13,10 @@ import br.com.desafio.compradireta.domain.entity.entities.Proposta;
  * apuração ("dadas as propostas, devolva a vencedora") acomoda tanto os critérios que comparam
  * propostas (menor preço, maior desconto) quanto os que só validam uma condição (inexigibilidade:
  * proposta única da fonte exclusiva).
+ * <p>
+ * Existe para que nenhum use case decida por {@code if}/{@code switch} de critério: um critério novo
+ * é uma implementação nova registrada na factory, e um critério sem implementação é recusado pelo
+ * resolvedor, em vez de passar sem validação.
  */
 public interface ICriterioJulgamentoStrategy {
 

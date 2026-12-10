@@ -58,6 +58,12 @@ public class RegistrarPropostaUseCase {
                 .prazoEntregaDias(input.getPrazoEntregaDias())
                 .dataEnvio(LocalDateTime.now())
                 .build();
+
+        // O que a proposta precisa trazer depende do critério (valor no menor preço, desconto no maior
+        // desconto, nada na inexigibilidade). Antes isso era um if/else if por critério aqui. Agora cada
+        // critério valida na própria estratégia, a mesma que apura o vencedor. Detalhe: com o if, um
+        // critério novo não casava com nenhum ramo e a proposta entrava sem validação. Pelo resolvedor,
+        // um critério sem estratégia é recusado (NegocioException).
         criterioJulgamentoStrategyResolver.resolver(compraDireta.getCriterioJulgamento()).validarProposta(proposta);
 
         Proposta propostaSalva = propostaDataProvider.salvar(proposta);
