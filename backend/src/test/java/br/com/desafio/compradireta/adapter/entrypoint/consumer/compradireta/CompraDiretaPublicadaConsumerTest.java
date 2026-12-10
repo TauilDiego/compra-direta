@@ -1,5 +1,6 @@
 package br.com.desafio.compradireta.adapter.entrypoint.consumer.compradireta;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import br.com.desafio.compradireta.adapter.gateway.integration.notificacao.CompraDiretaPublicadaMessage;
+import br.com.desafio.compradireta.domain.constant.StatusCompraDireta;
 import br.com.desafio.compradireta.domain.exception.RecursoNaoEncontradoException;
 import br.com.desafio.compradireta.domain.usecase.notificacao.registrar.RegistrarNotificacoesPublicacaoOutput;
 import br.com.desafio.compradireta.domain.usecase.notificacao.registrar.RegistrarNotificacoesPublicacaoUseCase;
@@ -33,9 +35,28 @@ class CompraDiretaPublicadaConsumerTest {
     @Test
     void deveRegistrarNotificacoesDaCompraQuandoMensagemChegaTest() {
         when(registrarNotificacoesPublicacaoUseCase.executar(10L))
-                .thenReturn(new RegistrarNotificacoesPublicacaoOutput(10L, 3, 0));
+                .thenReturn(RegistrarNotificacoesPublicacaoOutput.builder()
+                        .compraDiretaId(10L)
+                        .notificacoesRegistradas(3)
+                        .notificacoesJaExistentes(0)
+                        .statusCompraDireta(StatusCompraDireta.PUBLICADA)
+                        .build());
 
         compraDiretaPublicadaConsumer.receber(mensagem(10L));
+
+        verify(registrarNotificacoesPublicacaoUseCase).executar(10L);
+    }
+
+    @Test
+    void deveConfirmarMensagemSemExcecaoQuandoUseCaseIgnoraPorStatusTest() {
+        when(registrarNotificacoesPublicacaoUseCase.executar(10L))
+                .thenReturn(RegistrarNotificacoesPublicacaoOutput.builder()
+                        .compraDiretaId(10L)
+                        .ignoradaPorStatus(true)
+                        .statusCompraDireta(StatusCompraDireta.CANCELADA)
+                        .build());
+
+        assertDoesNotThrow(() -> compraDiretaPublicadaConsumer.receber(mensagem(10L)));
 
         verify(registrarNotificacoesPublicacaoUseCase).executar(10L);
     }

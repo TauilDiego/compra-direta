@@ -42,6 +42,9 @@ O código não muda nada para isso: o Spring lê `SPRING_DATASOURCE_URL`,
 
 ## Armadilhas
 
+- **Worktree feita à mão (`git worktree add`) não tem `.env.worktree`.** `dev.sh subir`/`derrubar`
+  e `demo.sh` recusam rodar nela, porque cairiam no banco, no vhost e nas portas da main. Abra a
+  frente sempre pelo script.
 - **Worktree nasce da `main` commitada.** O que não foi commitado na main não aparece nela.
 - **`docker compose` dentro da worktree:** o nome de projeto é fixo (`name:` no
   `docker-compose.yml`). Sem isso o compose usaria o nome da pasta e tentaria criar containers

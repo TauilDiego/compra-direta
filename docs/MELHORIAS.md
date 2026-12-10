@@ -14,6 +14,7 @@ arquitetura.
 | Regras executáveis (ArchUnit) | camadas, DI, use cases, portas, estratégias e nome de teste viram teste que falha | `ArquiteturaTest`, `ConvencaoDeTestesTest` |
 | Constraint única em `notificacao_fornecedor` | o check `existePor...` sozinho deixa duplicar sob entregas concorrentes | `changelog-003` |
 | Validação da proposta pela estratégia do critério | o registro de proposta escolhia por `if` qual valor exigir. Agora cada critério valida a proposta e apura o vencedor numa classe só, com as mesmas mensagens e sem `if` no use case, e um critério sem estratégia é recusado (422) em vez de cair num ramo esquecido | `refactor(proposta)` |
+| Notificação só para compra que ainda aceita proposta | a mensagem pode esperar na fila enquanto a compra é cancelada ou homologada, e os fornecedores eram "convidados" para uma compra encerrada. O use case do consumidor agora confere o status atual (`PUBLICADA` ou `EM_JULGAMENTO`) e descarta a mensagem obsoleta com log, sem retry nem DLQ (MSG-12) | `fix(notificacao)` |
 | Hooks de git versionados | testes antes de cada commit no backend, formato de mensagem do FT-05 e revisão adversarial por IA antes do push, sem dependência nova (hooks nativos em vez de husky) | `.githooks/` |
 | Demo com datas relativas | a carga original tem prazo de proposta vencido (10/2026); a demo cria tudo pela API com prazo futuro | `scripts/demo.sh` |
 | Ambiente isolado por worktree | várias frentes em paralelo sem dividir banco, fila e portas | `scripts/dev.sh` |
@@ -50,5 +51,3 @@ arquitetura.
    Ou ganha uma transição (ex.: ao passar a data limite de propostas), ou sai do enum.
 9. **`StatusNotificacao.FALHA`** nunca é usado. Faria sentido se houvesse um envio real (e-mail)
     que pudesse falhar. Hoje a notificação é o registro.
-10. **Notificar após cancelamento:** se a compra for cancelada antes de o consumidor processar a
-    mensagem, as notificações de publicação ainda são registradas. Definir se é o desejado.

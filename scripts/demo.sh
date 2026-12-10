@@ -12,6 +12,14 @@ MQ=compra-direta-desafio-rabbitmq
 # shellcheck disable=SC1091
 WT_SLUG=main BACKEND_PORT=8080 DB_NAME=compra_direta RABBIT_VHOST=/
 [[ -f "$ROOT/.env.worktree" ]] && source "$ROOT/.env.worktree"
+# Trava antes de qualquer coisa destrutiva (repete a do dev.sh de propósito): worktree ligada sem
+# .env.worktree ficaria com os padrões acima, que são os da MAIN, e o DROP SCHEMA apagaria o banco dela.
+GIT_DIR_ABS=$(realpath "$(git rev-parse --absolute-git-dir)")
+GIT_COMUM_ABS=$(realpath "$(git rev-parse --path-format=absolute --git-common-dir)")
+if [[ "$GIT_DIR_ABS" != "$GIT_COMUM_ABS" && ! -f "$ROOT/.env.worktree" ]]; then
+    printf '\033[1;31m[demo]\033[0m %s\n' "$ROOT: esta worktree não foi criada pela skill worktree-nova: sem .env.worktree ela usaria o banco, o vhost e as portas da main. Crie a frente com 'scripts/dev.sh worktree-nova <slug>'." >&2
+    exit 1
+fi
 API="http://localhost:$BACKEND_PORT/api"
 JQ=(mise exec -- jq)
 
