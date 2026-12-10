@@ -1,10 +1,12 @@
 package br.com.desafio.compradireta.domain.usecase.notificacao.registrar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -109,11 +111,62 @@ class RegistrarNotificacoesPublicacaoUseCaseTest {
         verify(notificacaoFornecedorDataProvider, never()).salvar(any(NotificacaoFornecedor.class));
     }
 
+    @Test
+    void deveIgnorarMensagemSemRegistrarNadaQuandoCompraFoiCanceladaTest() {
+        CompraDireta compraDireta = compraDiretaComConvidados(StatusCompraDireta.CANCELADA, 1L, 2L, 3L);
+        when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
+
+        RegistrarNotificacoesPublicacaoOutput output = registrarNotificacoesPublicacaoUseCase.executar(10L);
+
+        verify(notificacaoFornecedorDataProvider, never()).existePorCompraDiretaEFornecedor(anyLong(), anyLong());
+        verify(notificacaoFornecedorDataProvider, never()).salvar(any(NotificacaoFornecedor.class));
+        assertTrue(output.isIgnoradaPorStatus());
+        assertEquals(StatusCompraDireta.CANCELADA, output.getStatusCompraDireta());
+        assertEquals(10L, output.getCompraDiretaId());
+        assertEquals(0, output.getNotificacoesRegistradas());
+        assertEquals(0, output.getNotificacoesJaExistentes());
+    }
+
+    @Test
+    void deveIgnorarMensagemSemRegistrarNadaQuandoCompraFoiHomologadaTest() {
+        CompraDireta compraDireta = compraDiretaComConvidados(StatusCompraDireta.HOMOLOGADA, 1L, 2L, 3L);
+        when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
+
+        RegistrarNotificacoesPublicacaoOutput output = registrarNotificacoesPublicacaoUseCase.executar(10L);
+
+        verify(notificacaoFornecedorDataProvider, never()).existePorCompraDiretaEFornecedor(anyLong(), anyLong());
+        verify(notificacaoFornecedorDataProvider, never()).salvar(any(NotificacaoFornecedor.class));
+        assertTrue(output.isIgnoradaPorStatus());
+        assertEquals(StatusCompraDireta.HOMOLOGADA, output.getStatusCompraDireta());
+        assertEquals(0, output.getNotificacoesRegistradas());
+        assertEquals(0, output.getNotificacoesJaExistentes());
+    }
+
+    @Test
+    void deveRegistrarNotificacaoParaCadaConvidadoQuandoCompraEstaEmJulgamentoTest() {
+        CompraDireta compraDireta = compraDiretaComConvidados(StatusCompraDireta.EM_JULGAMENTO, 1L, 2L, 3L);
+        when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
+        when(notificacaoFornecedorDataProvider.existePorCompraDiretaEFornecedor(any(Long.class), any(Long.class)))
+                .thenReturn(false);
+
+        RegistrarNotificacoesPublicacaoOutput output = registrarNotificacoesPublicacaoUseCase.executar(10L);
+
+        verify(notificacaoFornecedorDataProvider, times(3)).salvar(any(NotificacaoFornecedor.class));
+        assertFalse(output.isIgnoradaPorStatus());
+        assertEquals(StatusCompraDireta.EM_JULGAMENTO, output.getStatusCompraDireta());
+        assertEquals(3, output.getNotificacoesRegistradas());
+        assertEquals(0, output.getNotificacoesJaExistentes());
+    }
+
     private CompraDireta compraDiretaPublicadaComConvidados(Long... fornecedoresIds) {
+        return compraDiretaComConvidados(StatusCompraDireta.PUBLICADA, fornecedoresIds);
+    }
+
+    private CompraDireta compraDiretaComConvidados(StatusCompraDireta status, Long... fornecedoresIds) {
         CompraDireta compraDireta = CompraDireta.builder()
                 .id(10L)
                 .numero("CD-0001/2026")
-                .status(StatusCompraDireta.PUBLICADA)
+                .status(status)
                 .build();
         compraDireta.setFornecedoresConvidados(Arrays.stream(fornecedoresIds)
                 .map(id -> CompraDiretaFornecedor.builder()

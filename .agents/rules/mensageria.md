@@ -47,6 +47,16 @@ Leia quando: mexer em topologia, produtor, consumidor, retry ou DLQ.
 - **MSG-11 · Publicação depois de persistir.** O use case publica **depois** do `salvar`. Risco
   aceito e documentado: falha na publicação deixa o estado salvo sem evento (ver "Riscos
   conhecidos" no `AGENTS.md`). A correção definitiva é um outbox, que exige pedido.
+- **MSG-12 · Revalidar o estado no consumo.** A mensagem diz o que aconteceu quando foi publicada,
+  não o estado de agora: ela pode esperar na fila (backend fora, retry, acúmulo) enquanto o
+  agregado muda. O use case do consumidor DEVE reler o agregado (MSG-08) e conferir se o efeito
+  ainda faz sentido. Mensagem obsoleta é **descartada com log**: o use case devolve um Output
+  que diz que ignorou e por quê (`ignoradaPorStatus`, `statusCompraDireta`), sem gravar nada, e o
+  consumidor loga em INFO e confirma. NÃO DEVE lançar exceção, porque não é falha: exceção
+  levaria a retry e DLQ (MSG-07) de algo que nunca vai dar certo. Exemplo:
+  `RegistrarNotificacoesPublicacaoUseCase` só notifica compra `PUBLICADA` ou `EM_JULGAMENTO` (o
+  mesmo par que aceita proposta em `RegistrarPropostaUseCase`). Compra cancelada ou homologada
+  enquanto a mensagem esperava não tem a quem convidar.
 
 ## Exemplo correto
 
@@ -60,7 +70,7 @@ Leia quando: mexer em topologia, produtor, consumidor, retry ou DLQ.
 | Nomes | `application/config/MensageriaProperties` + bloco `compra-direta.mensageria` do `application.yml` |
 | Retry/DLQ | `spring.rabbitmq.listener.simple` no `application.yml` |
 | Consumidor fino | `adapter/entrypoint/consumer/compradireta/CompraDiretaPublicadaConsumer` |
-| Regra idempotente | `domain/usecase/notificacao/registrar/RegistrarNotificacoesPublicacaoUseCase` |
+| Regra idempotente e revalidação do status (MSG-12) | `domain/usecase/notificacao/registrar/RegistrarNotificacoesPublicacaoUseCase` |
 | Constraint única | `changelog-003-notificacao-idempotencia.xml` |
 
 **Contrato da mensagem:** mora com o produtor (`adapter/gateway/integration/<assunto>/`), e o
@@ -88,4 +98,6 @@ compra faz a fila principal processar a mensagem; `GET /api/compras-diretas/{id}
 lista um registro por fornecedor convidado; republicar a mesma mensagem pelo painel (*Publish
 message*, com `content_type = application/json`) não cria registro novo, e o log do consumidor
 diz "0 notificação(ões) registrada(s), N já existente(s)"; uma mensagem com `compraDiretaId`
-inexistente é retentada 3 vezes (`Retries exhausted` no log) e termina na `.dlq`.
+inexistente é retentada 3 vezes (`Retries exhausted` no log) e termina na `.dlq`; republicar a
+mensagem de uma compra já cancelada não cria registro, o log diz "ignorada: status CANCELADA" e a
+`.dlq` continua vazia (MSG-12).
