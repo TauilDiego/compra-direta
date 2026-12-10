@@ -11,7 +11,9 @@ scripts/dev.sh derrubar --infra   # e também para os containers (afeta TODAS as
 ```
 
 Os processos são encerrados **pela porta** da cópia (`lsof -tiTCP:<porta> -sTCP:LISTEN`), com
-`kill` e, se não liberarem em 15 s, `kill -9`. Confirme com `scripts/dev.sh status`.
+`kill` e, se não liberarem em 15 s, `kill -9`. Confirme com `scripts/dev.sh status`. Numa worktree
+sem `.env.worktree` (criada fora da skill `worktree-nova`) o script recusa rodar, para não matar
+os processos da main.
 
 ## Armadilhas
 

@@ -31,7 +31,9 @@ Ferramentas fixadas em `mise.toml` (Java temurin-17, Maven 3.9, Node 22, jq 1.7)
 Tudo a partir da raiz do repo. Os comandos abaixo assumem o mise ativado no shell; sem isso,
 prefixe com `mise exec --` (ex.: `mise exec -- mvn test`). **Em worktree, suba o backend e o
 frontend com `scripts/dev.sh subir`**, que usa as portas, o banco e o vhost dela. O
-`mvn spring-boot:run` direto usa as portas e o banco da main.
+`mvn spring-boot:run` direto usa as portas e o banco da main. Worktree criada fora da skill
+`worktree-nova` não tem `.env.worktree`, e `scripts/dev.sh subir`/`derrubar` e `scripts/demo.sh`
+recusam rodar nela.
 
 | O quê | Comando |
 |---|---|

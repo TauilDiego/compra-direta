@@ -11,7 +11,9 @@ scripts/demo.sh
 
 **Destrutivo para a cópia atual:** apaga todos os dados do banco dela (`DROP SCHEMA public
 CASCADE`) e esvazia as filas do vhost dela. Avise o dono antes de rodar na main (FT-09). Em
-worktree só afeta o banco e o vhost da própria worktree.
+worktree só afeta o banco e o vhost da própria worktree. Worktree sem `.env.worktree` (criada fora
+da skill `worktree-nova`) é recusada antes de qualquer passo destrutivo: sem o arquivo, o script
+zeraria o banco da main.
 
 O que acontece:
 1. Derruba o backend da cópia, zera o schema e purga as filas do vhost.
