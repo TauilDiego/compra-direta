@@ -84,7 +84,7 @@ O domínio nunca importa `adapter`, `application` ou `org.springframework`. Isso
 
 | Hook | Faz | Bloqueia quando |
 |---|---|---|
-| `pre-commit` | roda a suíte do backend se o commit mexe em `backend/` | algum teste falha (inclui `ArquiteturaTest`) |
+| `pre-commit` | roda a suíte do backend se o commit mexe em `backend/` | o build (compilação) ou algum teste falha (inclui `ArquiteturaTest`) |
 | `commit-msg` | confere o formato do FT-05 | a 1ª linha não é `tipo(escopo): resumo` |
 | `pre-push` | roda a skill `revisao-adversarial` (modo diff) num `claude -p` sobre os commits que vão subir; relatório em `.run/revisao-adversarial/` | há achado `ALTA` (`REVISAO_BLOQUEIA=0` sobe assim mesmo; `REVISAO_ADVERSARIAL=0` pula) |
 
