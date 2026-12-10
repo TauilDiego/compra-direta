@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="t">
+  <title id="t">Compra Direta</title>
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="url(#fundo)"/>
+  <!-- documento da compra, com a dobra no canto -->
+  <path d="M46 30h50l22 22v74a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" fill="#f8fafc"/>
+  <path d="M96 30v16a6 6 0 0 0 6 6h16z" fill="#99f6e4"/>
+  <!-- três propostas, a do meio é a vencedora -->
+  <rect x="52" y="62" width="44" height="7" rx="3.5" fill="#94a3b8"/>
+  <rect x="52" y="78" width="54" height="7" rx="3.5" fill="#0f766e"/>
+  <rect x="52" y="94" width="36" height="7" rx="3.5" fill="#94a3b8"/>
+  <!-- selo de vencedor apurado -->
+  <circle cx="112" cy="114" r="24" fill="#db2777" stroke="#134e4a" stroke-width="5"/>
+  <path d="M101 114l7.5 7.5L123 107" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
