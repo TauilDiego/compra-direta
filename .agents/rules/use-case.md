@@ -50,6 +50,9 @@ Atalho: skill `novo-use-case`.
 - **UC-11 · Sem `if`/`switch` por enum de domínio para escolher algoritmo.** Quando o
   comportamento varia por `CriterioJulgamento` (ou outro enum), a variação DEVE ser uma estratégia
   polimórfica (ver "Decisões"). NÃO DEVE crescer uma cadeia de `if`/`switch` no use case.
+  Exceção conhecida, anterior à regra: `RegistrarPropostaUseCase#validarValorConformeCriterio`
+  (validação do valor da proposta por critério). Não a replique. A migração dela para estratégia
+  está proposta em `docs/MELHORIAS.md` e depende de OK, porque mexe em validação existente.
 
 ## Exemplo correto
 
