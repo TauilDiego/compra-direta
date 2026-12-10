@@ -10,6 +10,8 @@
 #
 # Isolamento: uma infra só (docker compose), mas cada worktree tem database, vhost e portas
 # próprios, definidos no .env.worktree da raiz dela. A main não tem .env.worktree (slot 0).
+# Worktree ligada sem .env.worktree (criada fora do worktree-nova) é recusada por subir e
+# derrubar: sem o arquivo ela usaria o banco, o vhost e as portas da main.
 set -euo pipefail
 
 ROOT=$(git rev-parse --show-toplevel)
@@ -22,7 +24,23 @@ DB_USER=compra_direta
 log() { printf '\033[1;34m[dev]\033[0m %s\n' "$*"; }
 erro() { printf '\033[1;31m[dev]\033[0m %s\n' "$*" >&2; exit 1; }
 
-carregar_env() {
+# Worktree ligada (git worktree add) tem git-dir próprio, diferente do git-common-dir da main.
+eh_worktree_ligada() { # eh_worktree_ligada <raiz>
+    local dir comum
+    dir=$(realpath "$(git -C "$1" rev-parse --absolute-git-dir)") || erro "não consegui ler o git-dir de $1"
+    comum=$(realpath "$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)") \
+        || erro "não consegui ler o git-common-dir de $1"
+    [[ "$dir" != "$comum" ]]
+}
+
+exigir_env_worktree() { # exigir_env_worktree <raiz>
+    if eh_worktree_ligada "$1" && [[ ! -f "$1/.env.worktree" ]]; then
+        erro "$1: esta worktree não foi criada pela skill worktree-nova: sem .env.worktree ela usaria o banco, o vhost e as portas da main. Crie a frente com 'scripts/dev.sh worktree-nova <slug>'."
+    fi
+}
+
+carregar_env() { # sem argumento = cópia atual, que precisa ser a main ou uma worktree do worktree-nova
+    (( $# )) || exigir_env_worktree "$ROOT"
     local raiz=${1:-$ROOT}
     WT_SLUG=main WT_SLOT=0 BACKEND_PORT=8080 FRONTEND_PORT=8081 DB_NAME=compra_direta RABBIT_VHOST=/
     if [[ -f "$raiz/.env.worktree" ]]; then

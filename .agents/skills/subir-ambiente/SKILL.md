@@ -12,7 +12,9 @@ scripts/dev.sh status                # o que está rodando em cada cópia
 ```
 
 Rode a partir da raiz da cópia em que você está trabalhando. O script lê o `.env.worktree` dela
-(sem arquivo = main: backend `:8080`, frontend `:8081`, banco `compra_direta`, vhost `/`).
+(sem arquivo = main: backend `:8080`, frontend `:8081`, banco `compra_direta`, vhost `/`). Numa
+worktree sem o arquivo (criada fora da skill `worktree-nova`) o script recusa rodar, para não
+usar o banco, o vhost e as portas da main.
 
 O que ele faz, em ordem:
 1. Sobe a infra pelo `docker-compose.yml` **da main** (nome de projeto fixo
