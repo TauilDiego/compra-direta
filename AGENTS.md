@@ -36,7 +36,7 @@ frontend com `scripts/dev.sh subir`**, que usa as portas, o banco e o vhost dela
 |---|---|
 | Infra (Postgres + RabbitMQ) | `docker compose up -d` |
 | Backend (`:8080`) | `cd backend && mvn spring-boot:run` |
-| Todos os testes | `cd backend && mvn test` |
+| Todos os testes | `cd backend && mvn test` (sem mise/Maven: `./mvnw test`, só exige Java 17) |
 | Um teste / um método | `mvn test -Dtest=PublicarCompraDiretaUseCaseTest` / `-Dtest='Classe#metodo'` |
 | Só as regras de arquitetura | `mvn test -Dtest='ArquiteturaTest,ConvencaoDeTestesTest'` |
 | Frontend (`:8081`) | `cd frontend && npm ci && npm run serve` |
