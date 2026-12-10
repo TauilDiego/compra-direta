@@ -49,10 +49,9 @@ Atalho: skill `novo-use-case`.
   recebe a interface. Exemplo: `IValidarRegrasCompraDiretaExtendedUseCase`.
 - **UC-11 · Sem `if`/`switch` por enum de domínio para escolher algoritmo.** Quando o
   comportamento varia por `CriterioJulgamento` (ou outro enum), a variação DEVE ser uma estratégia
-  polimórfica (ver "Decisões"). NÃO DEVE crescer uma cadeia de `if`/`switch` no use case.
-  Exceção conhecida, anterior à regra: `RegistrarPropostaUseCase#validarValorConformeCriterio`
-  (validação do valor da proposta por critério). Não a replique. A migração dela para estratégia
-  está proposta em `docs/MELHORIAS.md` e depende de OK, porque mexe em validação existente.
+  polimórfica (ver "Decisões"). NÃO DEVE crescer uma cadeia de `if`/`switch` no use case. Se o
+  que varia é o critério de julgamento, o lugar é a estratégia do critério que já existe, e não
+  uma estratégia paralela.
 
 ## Exemplo correto
 
@@ -90,21 +89,27 @@ public class PublicarCompraDireta {        // UC-01: sem o sufixo UseCase
 
 Padrões que este projeto adotou a partir do desafio.
 
-- **Estratégia por critério de julgamento** (Feature 2). Em
-  `domain/usecase/extended/compradireta/apurarvencedor/`, ao lado do extended use case, porque
-  também é regra pura sem efeito colateral:
-  - `IApurarVencedorStrategy`: `getCriterioJulgamento()` + `Proposta apurar(List<Proposta>)`. O
-    contrato "devolva a vencedora ou lance `NegocioException`" acomoda tanto quem compara quanto
-    quem só valida.
-  - `ApurarVencedorPorComparacaoStrategy` (abstrata): base de quem disputa por um valor (valor em
-    disputa + ordem do melhor para o pior; empate → a proposta enviada primeiro vence).
-    Implementações: `ApurarVencedorMenorPrecoStrategy` e `ApurarVencedorMaiorDescontoStrategy`.
-  - `ApurarVencedorNaoSeAplicaStrategy`: não compara, valida exatamente 1 proposta.
-  - `ApurarVencedorStrategyResolver`: recebe a lista de estratégias, indexa por critério (recusa
-    critério duplicado na subida) e resolve com `NegocioException` se faltar estratégia.
-  - Nome: `<Acao><Variante>Strategy`, com `I` só na interface (não há um único `Impl`).
-  - Montagem: um `@Bean` por estratégia (retorno `IApurarVencedorStrategy`) e o resolvedor
-    recebendo `List<IApurarVencedorStrategy>`, em `ExtendedUseCaseFactory`.
-  - **Critério novo:** valor no enum `CriterioJulgamento` + uma classe `...Strategy` + um `@Bean`.
-    Use case e resolvedor não mudam. O `ArquiteturaTest` (UC-11) impede o use case de conhecer
-    uma estratégia concreta.
+- **Estratégia por critério de julgamento** (Feature 2, estendida ao registro de proposta). Tudo
+  o que muda conforme o critério mora numa classe por critério, em
+  `domain/usecase/extended/criteriojulgamento/`, ao lado dos extended use cases, porque também é
+  regra pura sem efeito colateral:
+  - `ICriterioJulgamentoStrategy`: `getCriterioJulgamento()`, `void validarProposta(Proposta)`
+    (o que a proposta precisa trazer) e `Proposta apurarVencedor(List<Proposta>)`. Os dois
+    métodos lançam `NegocioException` quando a regra não é atendida. O contrato de apuração
+    acomoda tanto quem compara quanto quem só valida.
+  - `CriterioPorComparacaoStrategy` (abstrata): base de quem disputa por um valor. Exige o valor
+    na proposta, maior que zero, e apura pela ordem do melhor para o pior (empate → a proposta
+    enviada primeiro vence). Implementações: `CriterioMenorPrecoStrategy` e
+    `CriterioMaiorDescontoStrategy`, que só dizem qual é o valor, o nome dele nas mensagens e a ordem.
+  - `CriterioNaoSeAplicaStrategy`: não exige valor e apura validando exatamente 1 proposta.
+  - `CriterioJulgamentoStrategyResolver`: recebe a lista de estratégias, indexa por critério
+    (recusa critério duplicado na subida) e resolve com `NegocioException` se faltar estratégia.
+  - Quem usa: `RegistrarPropostaUseCase` (`validarProposta`) e `ApurarVencedorCompraDiretaUseCase`
+    (`apurarVencedor`), os dois pelo resolvedor.
+  - Nome: `Criterio<Variante>Strategy`, com `I` só na interface (não há um único `Impl`).
+  - Montagem: um `@Bean` por estratégia (retorno `ICriterioJulgamentoStrategy`) e o resolvedor
+    recebendo `List<ICriterioJulgamentoStrategy>`, em `ExtendedUseCaseFactory`.
+  - **Critério novo:** valor no enum `CriterioJulgamento` + uma classe `Criterio...Strategy` + um
+    `@Bean`. Use cases e resolvedor não mudam, e um critério sem estratégia é recusado com 422 em
+    vez de aceitar proposta sem validação. O `ArquiteturaTest` (UC-11) impede os use cases de
+    conhecer uma estratégia concreta.

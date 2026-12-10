@@ -1,4 +1,4 @@
-package br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor;
+package br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento;
 
 import java.util.List;
 
@@ -8,10 +8,11 @@ import br.com.desafio.compradireta.domain.validation.Validator;
 import lombok.Builder;
 
 /**
- * Inexigibilidade: não há disputa. A única proposta, da fonte exclusiva, é a vencedora.
+ * Inexigibilidade: não há disputa. A proposta não precisa de valor nem de desconto, e a única
+ * proposta, da fonte exclusiva, é a vencedora.
  */
 @Builder
-public class ApurarVencedorNaoSeAplicaStrategy implements IApurarVencedorStrategy {
+public class CriterioNaoSeAplicaStrategy implements ICriterioJulgamentoStrategy {
 
     private static final int PROPOSTAS_INEXIGIBILIDADE = 1;
 
@@ -21,7 +22,12 @@ public class ApurarVencedorNaoSeAplicaStrategy implements IApurarVencedorStrateg
     }
 
     @Override
-    public Proposta apurar(List<Proposta> propostas) {
+    public void validarProposta(Proposta proposta) {
+        // sem disputa, não há valor a exigir
+    }
+
+    @Override
+    public Proposta apurarVencedor(List<Proposta> propostas) {
         Validator.isTrue(propostas.size() == PROPOSTAS_INEXIGIBILIDADE,
                 "Para o critério NAO_SE_APLICA (inexigibilidade) deve existir exatamente 1 proposta, mas foram encontradas "
                         + propostas.size());

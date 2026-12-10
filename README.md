@@ -12,12 +12,14 @@ Rodar tudo: `mise install && scripts/dev.sh subir` · Testes: `cd backend && ./m
 
 ## Decisões de design
 
-A apuração usa **Strategy** com uma interface única,
-`apurar(List<Proposta>) → Proposta | NegocioException`, que serve tanto aos critérios que
-comparam propostas (menor preço e maior desconto, sobre uma base abstrata comum) quanto à
-inexigibilidade, que só valida a proposta única. As estratégias são montadas na
-`ExtendedUseCaseFactory` e indexadas por critério num resolvedor. O use case não tem `if` e não
-conhece nenhuma estratégia concreta, e um teste ArchUnit garante isso. A notificação passa
+O critério de julgamento é um **Strategy**: uma classe por critério reúne tudo o que muda com
+ele, ou seja, o que a proposta precisa trazer (`validarProposta`) e como o vencedor é apurado
+(`apurarVencedor(List<Proposta>) → Proposta | NegocioException`). Esse contrato serve tanto aos
+critérios que comparam propostas (menor preço e maior desconto, sobre uma base abstrata comum)
+quanto à inexigibilidade, que só valida a proposta única. As estratégias são montadas na
+`ExtendedUseCaseFactory` e indexadas por critério num resolvedor. Nem a apuração nem o registro de
+proposta têm `if` de critério ou conhecem uma estratégia concreta, e um teste ArchUnit garante
+isso. Um 4º critério é uma classe e um `@Bean`. A notificação passa
 **estritamente pelo RabbitMQ**: o domínio só conhece a porta `INotificacaoFornecedorIntegration`,
 a topologia (exchange, fila, DLX/DLQ) é declarada em código com nomes vindos de
 `@ConfigurationProperties`, o consumidor é fino como um controller, e a idempotência tem duas

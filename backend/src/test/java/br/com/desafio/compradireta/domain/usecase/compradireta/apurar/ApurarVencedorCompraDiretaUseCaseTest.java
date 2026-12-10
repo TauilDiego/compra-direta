@@ -29,8 +29,8 @@ import br.com.desafio.compradireta.domain.exception.RecursoNaoEncontradoExceptio
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.ICompraDiretaDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IPropostaDataProvider;
 import br.com.desafio.compradireta.domain.usecase.compradireta.dto.CompraDiretaResumoOutput;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorStrategyResolver;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.IApurarVencedorStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.ICriterioJulgamentoStrategy;
 
 @ExtendWith(MockitoExtension.class)
 class ApurarVencedorCompraDiretaUseCaseTest {
@@ -40,9 +40,9 @@ class ApurarVencedorCompraDiretaUseCaseTest {
     @Mock
     private IPropostaDataProvider propostaDataProvider;
     @Mock
-    private ApurarVencedorStrategyResolver apurarVencedorStrategyResolver;
+    private CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver;
     @Mock
-    private IApurarVencedorStrategy apurarVencedorStrategy;
+    private ICriterioJulgamentoStrategy criterioJulgamentoStrategy;
 
     private ApurarVencedorCompraDiretaUseCase apurarVencedorCompraDiretaUseCase;
 
@@ -51,7 +51,7 @@ class ApurarVencedorCompraDiretaUseCaseTest {
         apurarVencedorCompraDiretaUseCase = ApurarVencedorCompraDiretaUseCase.builder()
                 .compraDiretaDataProvider(compraDiretaDataProvider)
                 .propostaDataProvider(propostaDataProvider)
-                .apurarVencedorStrategyResolver(apurarVencedorStrategyResolver)
+                .criterioJulgamentoStrategyResolver(criterioJulgamentoStrategyResolver)
                 .build();
     }
 
@@ -62,8 +62,8 @@ class ApurarVencedorCompraDiretaUseCaseTest {
         List<Proposta> propostas = List.of(proposta(Fornecedor.builder().id(1L).build()), proposta(vencedor));
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(propostaDataProvider.listarPorCompraDireta(10L)).thenReturn(propostas);
-        when(apurarVencedorStrategyResolver.resolver(CriterioJulgamento.MENOR_PRECO)).thenReturn(apurarVencedorStrategy);
-        when(apurarVencedorStrategy.apurar(propostas)).thenReturn(propostas.get(1));
+        when(criterioJulgamentoStrategyResolver.resolver(CriterioJulgamento.MENOR_PRECO)).thenReturn(criterioJulgamentoStrategy);
+        when(criterioJulgamentoStrategy.apurarVencedor(propostas)).thenReturn(propostas.get(1));
         when(compraDiretaDataProvider.salvar(any(CompraDireta.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         CompraDiretaResumoOutput output = apurarVencedorCompraDiretaUseCase.executar(10L);
@@ -82,8 +82,8 @@ class ApurarVencedorCompraDiretaUseCaseTest {
         List<Proposta> propostas = List.of(proposta(vencedor));
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(propostaDataProvider.listarPorCompraDireta(10L)).thenReturn(propostas);
-        when(apurarVencedorStrategyResolver.resolver(CriterioJulgamento.NAO_SE_APLICA)).thenReturn(apurarVencedorStrategy);
-        when(apurarVencedorStrategy.apurar(propostas)).thenReturn(propostas.get(0));
+        when(criterioJulgamentoStrategyResolver.resolver(CriterioJulgamento.NAO_SE_APLICA)).thenReturn(criterioJulgamentoStrategy);
+        when(criterioJulgamentoStrategy.apurarVencedor(propostas)).thenReturn(propostas.get(0));
         when(compraDiretaDataProvider.salvar(any(CompraDireta.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         CompraDiretaResumoOutput output = apurarVencedorCompraDiretaUseCase.executar(10L);
@@ -119,8 +119,8 @@ class ApurarVencedorCompraDiretaUseCaseTest {
                 proposta(Fornecedor.builder().id(8L).build()));
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(propostaDataProvider.listarPorCompraDireta(10L)).thenReturn(propostas);
-        when(apurarVencedorStrategyResolver.resolver(CriterioJulgamento.NAO_SE_APLICA)).thenReturn(apurarVencedorStrategy);
-        when(apurarVencedorStrategy.apurar(propostas)).thenThrow(new NegocioException("mais de uma proposta"));
+        when(criterioJulgamentoStrategyResolver.resolver(CriterioJulgamento.NAO_SE_APLICA)).thenReturn(criterioJulgamentoStrategy);
+        when(criterioJulgamentoStrategy.apurarVencedor(propostas)).thenThrow(new NegocioException("mais de uma proposta"));
 
         assertThrows(NegocioException.class, () -> apurarVencedorCompraDiretaUseCase.executar(10L));
 

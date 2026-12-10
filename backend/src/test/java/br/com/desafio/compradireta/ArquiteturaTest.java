@@ -17,7 +17,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.IApurarVencedorStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.ICriterioJulgamentoStrategy;
 
 /**
  * Versão executável das regras de .agents/rules/. Cada regra cita o ID correspondente no
@@ -110,7 +110,7 @@ class ArquiteturaTest {
     static final ArchRule useCaseNaoConheceEstrategiaConcreta = noClasses()
             .that().resideInAPackage("..domain.usecase..")
             .and().resideOutsideOfPackage("..domain.usecase.extended..")
-            .should().dependOnClassesThat(JavaClass.Predicates.assignableTo(IApurarVencedorStrategy.class)
+            .should().dependOnClassesThat(JavaClass.Predicates.assignableTo(ICriterioJulgamentoStrategy.class)
                     .and(DescribedPredicate.not(JavaClass.Predicates.INTERFACES)))
             .because("UC-11: o use case escolhe a estratégia pelo resolvedor, nunca por classe concreta (use-case.md)");
 

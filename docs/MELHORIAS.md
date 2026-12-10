@@ -13,6 +13,7 @@ arquitetura.
 | Maven Wrapper | rodar testes e backend só com Java 17, sem Maven instalado | `backend/mvnw` |
 | Regras executáveis (ArchUnit) | camadas, DI, use cases, portas, estratégias e nome de teste viram teste que falha | `ArquiteturaTest`, `ConvencaoDeTestesTest` |
 | Constraint única em `notificacao_fornecedor` | o check `existePor...` sozinho deixa duplicar sob entregas concorrentes | `changelog-003` |
+| Validação da proposta pela estratégia do critério | o registro de proposta escolhia por `if` qual valor exigir. Com um 4º critério, nenhum ramo casaria e a proposta entraria sem validação. Agora cada critério valida a proposta e apura o vencedor numa classe só, com as mesmas mensagens | `refactor(proposta)` |
 | Demo com datas relativas | a carga original tem prazo de proposta vencido (10/2026); a demo cria tudo pela API com prazo futuro | `scripts/demo.sh` |
 | Ambiente isolado por worktree | várias frentes em paralelo sem dividir banco, fila e portas | `scripts/dev.sh` |
 | `docker-compose` com nome de projeto fixo | sem isso o compose usa o nome da pasta e duplica containers em outra cópia | `docker-compose.yml` |
@@ -21,38 +22,32 @@ arquitetura.
 
 ### Alto valor
 
-1. **Validação da proposta também por estratégia.** `RegistrarPropostaUseCase` decide por
-   `if/else if` do critério qual campo exigir. Com um 4º critério, a apuração não muda (Strategy),
-   mas o registro aceitaria propostas sem validar nada, porque nenhum ramo casa. Proposta: a
-   estratégia do critério passa a ter também `validarProposta(...)` (uma classe por critério
-   cobrindo registro e apuração), com as mesmas mensagens e o mesmo comportamento. *Depende de OK:
-   mexe em validação existente.*
-2. **Transactional outbox.** Hoje a compra é salva como `PUBLICADA` e depois a mensagem é publicada.
+1. **Transactional outbox.** Hoje a compra é salva como `PUBLICADA` e depois a mensagem é publicada.
    Se o broker falhar entre os dois, a compra fica publicada sem notificação (e a API responde 500
    com o status já gravado). Com outbox, o evento é gravado na mesma transação da compra, e um
    publicador o envia depois, com retentativa.
-3. **Número da compra sem corrida.** `gerarNumero` faz `contarPorAno + 1`. Duas criações
+2. **Número da compra sem corrida.** `gerarNumero` faz `contarPorAno + 1`. Duas criações
    simultâneas geram o mesmo número e a segunda falha na constraint única (500). Uma sequence por
    ano no banco, ou uma tabela de sequencial com lock, resolve.
 
 ### Médio valor
 
-4. **Publisher confirms + `mandatory`.** Detectar mensagem não roteada ou não confirmada pelo
+3. **Publisher confirms + `mandatory`.** Detectar mensagem não roteada ou não confirmada pelo
    broker, em vez de assumir sucesso no `convertAndSend`.
-5. **Testes de integração** com Testcontainers (Postgres e RabbitMQ reais): changesets, consultas
+4. **Testes de integração** com Testcontainers (Postgres e RabbitMQ reais): changesets, consultas
    JPA, topologia e o fluxo publicar → consumir → notificação. *Adiciona dependência.*
-6. **`Clock` injetável.** `LocalDate.now()`/`LocalDateTime.now()` no domínio tornam testes de
+5. **`Clock` injetável.** `LocalDate.now()`/`LocalDateTime.now()` no domínio tornam testes de
    prazo dependentes do relógio. Injetar um `Clock` (pela factory) deixa isso determinístico.
-7. **Reprocessar a DLQ.** Hoje a mensagem fica parada na `.dlq`. Um endpoint ou rotina de
+6. **Reprocessar a DLQ.** Hoje a mensagem fica parada na `.dlq`. Um endpoint ou rotina de
    reenvio (ou um *shovel*) fecharia o ciclo de erro.
 
 ### A esclarecer com o negócio
 
-8. **Empate na apuração:** adotado "vence a proposta enviada primeiro". Na prática de compras
+7. **Empate na apuração:** adotado "vence a proposta enviada primeiro". Na prática de compras
    públicas o desempate pode ser outro (ex.: sorteio, preferência ME/EPP).
-9. **`EM_JULGAMENTO`** existe no enum e é aceito como `PUBLICADA`, mas nenhum fluxo leva até ele.
+8. **`EM_JULGAMENTO`** existe no enum e é aceito como `PUBLICADA`, mas nenhum fluxo leva até ele.
    Ou ganha uma transição (ex.: ao passar a data limite de propostas), ou sai do enum.
-10. **`StatusNotificacao.FALHA`** nunca é usado. Faria sentido se houvesse um envio real (e-mail)
+9. **`StatusNotificacao.FALHA`** nunca é usado. Faria sentido se houvesse um envio real (e-mail)
     que pudesse falhar. Hoje a notificação é o registro.
-11. **Notificar após cancelamento:** se a compra for cancelada antes de o consumidor processar a
+10. **Notificar após cancelamento:** se a compra for cancelada antes de o consumidor processar a
     mensagem, as notificações de publicação ainda são registradas. Definir se é o desejado.

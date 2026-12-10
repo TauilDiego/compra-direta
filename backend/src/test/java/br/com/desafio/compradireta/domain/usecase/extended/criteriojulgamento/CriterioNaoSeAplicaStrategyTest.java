@@ -1,6 +1,7 @@
-package br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor;
+package br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -15,25 +16,25 @@ import br.com.desafio.compradireta.domain.entity.entities.Fornecedor;
 import br.com.desafio.compradireta.domain.entity.entities.Proposta;
 import br.com.desafio.compradireta.domain.exception.NegocioException;
 
-class ApurarVencedorNaoSeAplicaStrategyTest {
+class CriterioNaoSeAplicaStrategyTest {
 
-    private ApurarVencedorNaoSeAplicaStrategy apurarVencedorNaoSeAplicaStrategy;
+    private CriterioNaoSeAplicaStrategy criterioNaoSeAplicaStrategy;
 
     @BeforeEach
     void setUp() {
-        apurarVencedorNaoSeAplicaStrategy = ApurarVencedorNaoSeAplicaStrategy.builder().build();
+        criterioNaoSeAplicaStrategy = CriterioNaoSeAplicaStrategy.builder().build();
     }
 
     @Test
     void deveDeclararCriterioNaoSeAplicaQuandoConsultadaTest() {
-        assertEquals(CriterioJulgamento.NAO_SE_APLICA, apurarVencedorNaoSeAplicaStrategy.getCriterioJulgamento());
+        assertEquals(CriterioJulgamento.NAO_SE_APLICA, criterioNaoSeAplicaStrategy.getCriterioJulgamento());
     }
 
     @Test
     void deveApurarPropostaUnicaQuandoExisteExatamenteUmaPropostaTest() {
         Proposta propostaUnica = proposta(7L);
 
-        Proposta vencedora = apurarVencedorNaoSeAplicaStrategy.apurar(List.of(propostaUnica));
+        Proposta vencedora = criterioNaoSeAplicaStrategy.apurarVencedor(List.of(propostaUnica));
 
         assertSame(propostaUnica, vencedora);
     }
@@ -42,12 +43,19 @@ class ApurarVencedorNaoSeAplicaStrategyTest {
     void deveLancarNegocioExceptionQuandoExisteMaisDeUmaPropostaTest() {
         List<Proposta> propostas = List.of(proposta(7L), proposta(8L));
 
-        assertThrows(NegocioException.class, () -> apurarVencedorNaoSeAplicaStrategy.apurar(propostas));
+        assertThrows(NegocioException.class, () -> criterioNaoSeAplicaStrategy.apurarVencedor(propostas));
     }
 
     @Test
     void deveLancarNegocioExceptionQuandoNaoExistePropostaTest() {
-        assertThrows(NegocioException.class, () -> apurarVencedorNaoSeAplicaStrategy.apurar(List.of()));
+        assertThrows(NegocioException.class, () -> criterioNaoSeAplicaStrategy.apurarVencedor(List.of()));
+    }
+
+    @Test
+    void deveAceitarPropostaQuandoNaoTemValorNemDescontoTest() {
+        Proposta proposta = proposta(7L);
+
+        assertDoesNotThrow(() -> criterioNaoSeAplicaStrategy.validarProposta(proposta));
     }
 
     private Proposta proposta(Long fornecedorId) {

@@ -16,7 +16,7 @@ import br.com.desafio.compradireta.domain.usecase.compradireta.cancelar.Cancelar
 import br.com.desafio.compradireta.domain.usecase.compradireta.criar.CriarCompraDiretaUseCase;
 import br.com.desafio.compradireta.domain.usecase.compradireta.listar.ListarComprasDiretasUseCase;
 import br.com.desafio.compradireta.domain.usecase.compradireta.publicar.PublicarCompraDiretaUseCase;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorStrategyResolver;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
 import br.com.desafio.compradireta.domain.usecase.extended.compradireta.validarregras.IValidarRegrasCompraDiretaExtendedUseCase;
 
 @Configuration
@@ -88,11 +88,11 @@ public class CompraDiretaUseCaseFactory {
     public ApurarVencedorCompraDiretaUseCase apurarVencedorCompraDiretaUseCase(
             ICompraDiretaDataProvider compraDiretaDataProvider,
             IPropostaDataProvider propostaDataProvider,
-            ApurarVencedorStrategyResolver apurarVencedorStrategyResolver) {
+            CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver) {
         return ApurarVencedorCompraDiretaUseCase.builder()
                 .compraDiretaDataProvider(compraDiretaDataProvider)
                 .propostaDataProvider(propostaDataProvider)
-                .apurarVencedorStrategyResolver(apurarVencedorStrategyResolver)
+                .criterioJulgamentoStrategyResolver(criterioJulgamentoStrategyResolver)
                 .build();
     }
 }

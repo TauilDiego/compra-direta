@@ -11,7 +11,7 @@ import br.com.desafio.compradireta.domain.interfaces.dataprovider.ICompraDiretaD
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IPropostaDataProvider;
 import br.com.desafio.compradireta.domain.usecase.compradireta.dto.CompraDiretaResumoOutput;
 import br.com.desafio.compradireta.domain.usecase.compradireta.dto.CompraDiretaResumoOutputConverter;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorStrategyResolver;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
 import br.com.desafio.compradireta.domain.validation.Validator;
 import lombok.Builder;
 
@@ -20,7 +20,7 @@ public class ApurarVencedorCompraDiretaUseCase {
 
     private final ICompraDiretaDataProvider compraDiretaDataProvider;
     private final IPropostaDataProvider propostaDataProvider;
-    private final ApurarVencedorStrategyResolver apurarVencedorStrategyResolver;
+    private final CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver;
 
     public CompraDiretaResumoOutput executar(Long id) {
         CompraDireta compraDireta = compraDiretaDataProvider.buscarPorId(id)
@@ -33,8 +33,8 @@ public class ApurarVencedorCompraDiretaUseCase {
         List<Proposta> propostas = propostaDataProvider.listarPorCompraDireta(id);
         Validator.isTrue(!propostas.isEmpty(), "Não é possível apurar o vencedor sem propostas registradas");
 
-        Proposta vencedora = apurarVencedorStrategyResolver.resolver(compraDireta.getCriterioJulgamento())
-                .apurar(propostas);
+        Proposta vencedora = criterioJulgamentoStrategyResolver.resolver(compraDireta.getCriterioJulgamento())
+                .apurarVencedor(propostas);
 
         compraDireta.setStatus(StatusCompraDireta.HOMOLOGADA);
         compraDireta.setFornecedorVencedor(vencedora.getFornecedor());

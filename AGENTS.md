@@ -16,8 +16,9 @@ Cadastro de **Compra Direta**: compra pública que dispensa ou torna inexigível
 - **Proposta** de fornecedor convidado: `valorProposto` (MENOR_PRECO), `percentualDesconto`
   (MAIOR_DESCONTO) ou nenhum dos dois (NAO_SE_APLICA), sempre com `prazoEntregaDias`.
 
-Essas regras de negócio estão em `ValidarRegrasCompraDiretaExtendedUseCaseImpl` e
-`RegistrarPropostaUseCase`. **Não mude regra de negócio sem pedido explícito.**
+Essas regras de negócio estão em `ValidarRegrasCompraDiretaExtendedUseCaseImpl`,
+`RegistrarPropostaUseCase` e, o que depende do critério, nas estratégias de
+`domain/usecase/extended/criteriojulgamento/`. **Não mude regra de negócio sem pedido explícito.**
 
 ## Stack
 

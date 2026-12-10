@@ -1,4 +1,4 @@
-package br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor;
+package br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -8,7 +8,7 @@ import br.com.desafio.compradireta.domain.entity.entities.Proposta;
 import lombok.Builder;
 
 @Builder
-public class ApurarVencedorMaiorDescontoStrategy extends ApurarVencedorPorComparacaoStrategy {
+public class CriterioMaiorDescontoStrategy extends CriterioPorComparacaoStrategy {
 
     @Override
     public CriterioJulgamento getCriterioJulgamento() {
@@ -21,12 +21,12 @@ public class ApurarVencedorMaiorDescontoStrategy extends ApurarVencedorPorCompar
     }
 
     @Override
-    protected Comparator<BigDecimal> ordemDoMelhorParaOPior() {
-        return Comparator.reverseOrder();
+    protected String nomeDoValor() {
+        return "percentual de desconto";
     }
 
     @Override
-    protected String mensagemValorAusente() {
-        return "Todas as propostas devem ter percentual de desconto para o critério MAIOR_DESCONTO";
+    protected Comparator<BigDecimal> ordemDoMelhorParaOPior() {
+        return Comparator.reverseOrder();
     }
 }

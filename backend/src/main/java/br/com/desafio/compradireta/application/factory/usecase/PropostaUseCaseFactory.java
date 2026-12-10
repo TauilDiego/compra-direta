@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.ICompraDiretaDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IFornecedorDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IPropostaDataProvider;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
 import br.com.desafio.compradireta.domain.usecase.proposta.listar.ListarPropostasPorCompraUseCase;
 import br.com.desafio.compradireta.domain.usecase.proposta.registrar.RegistrarPropostaUseCase;
 
@@ -15,11 +16,13 @@ public class PropostaUseCaseFactory {
     @Bean
     public RegistrarPropostaUseCase registrarPropostaUseCase(ICompraDiretaDataProvider compraDiretaDataProvider,
             IFornecedorDataProvider fornecedorDataProvider,
-            IPropostaDataProvider propostaDataProvider) {
+            IPropostaDataProvider propostaDataProvider,
+            CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver) {
         return RegistrarPropostaUseCase.builder()
                 .compraDiretaDataProvider(compraDiretaDataProvider)
                 .fornecedorDataProvider(fornecedorDataProvider)
                 .propostaDataProvider(propostaDataProvider)
+                .criterioJulgamentoStrategyResolver(criterioJulgamentoStrategyResolver)
                 .build();
     }
 

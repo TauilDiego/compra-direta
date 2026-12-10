@@ -116,3 +116,29 @@ amostragem do painel (~5 s). Segundos depois: fila principal 0, DLQ 1, e
 `RejectAndDontRequeueRecoverer: Retries exhausted` no log. Não houve correção. A janela de tempo
 ficou documentada em "Verificação manual" da `mensageria.md`, para ninguém "consertar" o que está
 certo.
+
+## 7. Validação da proposta levada para a estratégia do critério
+
+**Origem:** no levantamento, a IA notou que o `RegistrarPropostaUseCase` original escolhia por
+`if/else if` de critério qual valor exigir da proposta. É o mesmo padrão que a Feature 2 eliminou
+na apuração. Como mexer ali é alterar validação existente (está nos "Limites" do `AGENTS.md`), a
+IA primeiro só registrou o trecho como exceção conhecida na UC-11 e como proposta no
+`MELHORIAS.md`.
+
+**Erro da IA:** ao apresentar a proposta, a IA disse que esse era "o padrão que o desafio pediu
+para eliminar". Conferido no enunciado, o requisito de Strategy é só da apuração
+(`DESAFIO.md:73-75` e `:101`), e o registro de proposta não é citado. Implementar era um
+diferencial (`DESAFIO.md:106`), não um requisito.
+
+**Regra que nasceu:** FT-09 ganhou "ao dizer que algo foi pedido, cite o trecho; observação sua
+é observação, não requisito".
+
+**Decisão do dono:** implementar, sem criar uma segunda família de estratégias. A estratégia
+passou a representar o critério inteiro (`ICriterioJulgamentoStrategy` com `validarProposta` e
+`apurarVencedor`), e a UC-11 perdeu a exceção.
+
+**Evidência de que o comportamento não mudou:** antes da mudança, um script enviou à API 12
+propostas, válidas e inválidas, nos 3 critérios (valor ausente, zero, negativo, campo trocado,
+prazo ausente). Depois da mudança, o mesmo script deu saída idêntica (HTTP e mensagem, `diff`
+vazio). Testes: 70 (7 novos de validação nas estratégias). A UC-11 do `ArquiteturaTest` foi
+provada de novo com uma violação injetada no `RegistrarPropostaUseCase`.

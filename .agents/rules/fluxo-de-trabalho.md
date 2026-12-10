@@ -31,14 +31,15 @@ Leia quando: sempre, antes de começar.
   refatoração.
 - **FT-09 · Comunicação.** Relato curto, em português, em linguagem direta: o que mudou, a
   evidência e o que ficou em aberto. Ao rodar algo demorado ou que altere estado (banco, fila,
-  processos), diga antes o que vai fazer.
+  processos), diga antes o que vai fazer. Ao dizer que algo "foi pedido" (enunciado, issue, dono),
+  cite o trecho (`arquivo:linha`). Observação sua é observação, não requisito.
 
 ## Exemplo correto
 
 Pedido: "apurar vencedor por critério". Plano enviado antes do código:
 
 ```
-Classes novas: IApurarVencedorStrategy + 3 implementações + resolvedor (domain/usecase/extended/...)
+Classes novas: ICriterioJulgamentoStrategy + 3 implementações + resolvedor (domain/usecase/extended/...)
 Muda: ApurarVencedorCompraDiretaUseCase, ExtendedUseCaseFactory, CompraDiretaUseCaseFactory
 Testes: 1 por estratégia, resolvedor, use case (homologa, sem propostas, status inválido)
 Risco: empate de propostas, regra não definida no enunciado → proposta: a primeira enviada vence

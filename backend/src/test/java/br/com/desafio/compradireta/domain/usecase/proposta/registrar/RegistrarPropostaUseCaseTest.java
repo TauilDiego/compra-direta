@@ -3,6 +3,10 @@ package br.com.desafio.compradireta.domain.usecase.proposta.registrar;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -13,6 +17,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -26,6 +31,8 @@ import br.com.desafio.compradireta.domain.exception.NegocioException;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.ICompraDiretaDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IFornecedorDataProvider;
 import br.com.desafio.compradireta.domain.interfaces.dataprovider.IPropostaDataProvider;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.ICriterioJulgamentoStrategy;
 import br.com.desafio.compradireta.domain.usecase.proposta.dto.PropostaOutput;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +44,10 @@ class RegistrarPropostaUseCaseTest {
     private IFornecedorDataProvider fornecedorDataProvider;
     @Mock
     private IPropostaDataProvider propostaDataProvider;
+    @Mock
+    private CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver;
+    @Mock
+    private ICriterioJulgamentoStrategy criterioJulgamentoStrategy;
 
     private RegistrarPropostaUseCase registrarPropostaUseCase;
 
@@ -46,6 +57,7 @@ class RegistrarPropostaUseCaseTest {
                 .compraDiretaDataProvider(compraDiretaDataProvider)
                 .fornecedorDataProvider(fornecedorDataProvider)
                 .propostaDataProvider(propostaDataProvider)
+                .criterioJulgamentoStrategyResolver(criterioJulgamentoStrategyResolver)
                 .build();
     }
 
@@ -58,10 +70,15 @@ class RegistrarPropostaUseCaseTest {
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(fornecedorDataProvider.buscarPorId(1L)).thenReturn(Optional.of(fornecedor));
         when(propostaDataProvider.buscarPorCompraDiretaEFornecedor(10L, 1L)).thenReturn(Optional.empty());
+        when(criterioJulgamentoStrategyResolver.resolver(CriterioJulgamento.MENOR_PRECO))
+                .thenReturn(criterioJulgamentoStrategy);
         when(propostaDataProvider.salvar(any(Proposta.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         PropostaOutput output = registrarPropostaUseCase.executar(input);
 
+        InOrder ordem = inOrder(criterioJulgamentoStrategy, propostaDataProvider);
+        ordem.verify(criterioJulgamentoStrategy).validarProposta(any(Proposta.class));
+        ordem.verify(propostaDataProvider).salvar(any(Proposta.class));
         assertEquals(1L, output.getFornecedorId());
         assertEquals(new BigDecimal("100.00"), output.getValorProposto());
     }
@@ -106,7 +123,7 @@ class RegistrarPropostaUseCaseTest {
     }
 
     @Test
-    void deveLancarNegocioExceptionQuandoValorPropostoAusenteParaCriterioMenorPrecoTest() {
+    void deveLancarNegocioExceptionSemSalvarQuandoEstrategiaDoCriterioRecusaPropostaTest() {
         Fornecedor fornecedor = Fornecedor.builder().id(1L).build();
         CompraDireta compraDireta = compraDiretaPublicadaComConvidado(fornecedor, CriterioJulgamento.MENOR_PRECO);
         RegistrarPropostaInput input = new RegistrarPropostaInput(10L, 1L, null, null, 5);
@@ -114,8 +131,13 @@ class RegistrarPropostaUseCaseTest {
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(fornecedorDataProvider.buscarPorId(1L)).thenReturn(Optional.of(fornecedor));
         when(propostaDataProvider.buscarPorCompraDiretaEFornecedor(10L, 1L)).thenReturn(Optional.empty());
+        when(criterioJulgamentoStrategyResolver.resolver(CriterioJulgamento.MENOR_PRECO))
+                .thenReturn(criterioJulgamentoStrategy);
+        doThrow(new NegocioException("O valor proposto é obrigatório para o critério MENOR_PRECO"))
+                .when(criterioJulgamentoStrategy).validarProposta(any(Proposta.class));
 
         assertThrows(NegocioException.class, () -> registrarPropostaUseCase.executar(input));
+        verify(propostaDataProvider, never()).salvar(any(Proposta.class));
     }
 
     private CompraDireta compraDiretaPublicadaComConvidado(Fornecedor fornecedor, CriterioJulgamento criterioJulgamento) {

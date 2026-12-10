@@ -5,11 +5,11 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorMaiorDescontoStrategy;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorMenorPrecoStrategy;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorNaoSeAplicaStrategy;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.ApurarVencedorStrategyResolver;
-import br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor.IApurarVencedorStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioJulgamentoStrategyResolver;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioMaiorDescontoStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioMenorPrecoStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.CriterioNaoSeAplicaStrategy;
+import br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento.ICriterioJulgamentoStrategy;
 import br.com.desafio.compradireta.domain.usecase.extended.compradireta.validarregras.IValidarRegrasCompraDiretaExtendedUseCase;
 import br.com.desafio.compradireta.domain.usecase.extended.compradireta.validarregras.ValidarRegrasCompraDiretaExtendedUseCaseImpl;
 
@@ -22,27 +22,28 @@ public class ExtendedUseCaseFactory {
     }
 
     @Bean
-    public IApurarVencedorStrategy apurarVencedorMenorPrecoStrategy() {
-        return ApurarVencedorMenorPrecoStrategy.builder().build();
+    public ICriterioJulgamentoStrategy criterioMenorPrecoStrategy() {
+        return CriterioMenorPrecoStrategy.builder().build();
     }
 
     @Bean
-    public IApurarVencedorStrategy apurarVencedorMaiorDescontoStrategy() {
-        return ApurarVencedorMaiorDescontoStrategy.builder().build();
+    public ICriterioJulgamentoStrategy criterioMaiorDescontoStrategy() {
+        return CriterioMaiorDescontoStrategy.builder().build();
     }
 
     @Bean
-    public IApurarVencedorStrategy apurarVencedorNaoSeAplicaStrategy() {
-        return ApurarVencedorNaoSeAplicaStrategy.builder().build();
+    public ICriterioJulgamentoStrategy criterioNaoSeAplicaStrategy() {
+        return CriterioNaoSeAplicaStrategy.builder().build();
     }
 
     /**
      * Recebe todas as estratégias registradas acima. Um critério novo é só mais um @Bean de
-     * IApurarVencedorStrategy: nem o resolvedor nem o use case mudam.
+     * ICriterioJulgamentoStrategy: nem o resolvedor nem os use cases
+     * (registro de proposta e apuração do vencedor) mudam.
      */
     @Bean
-    public ApurarVencedorStrategyResolver apurarVencedorStrategyResolver(List<IApurarVencedorStrategy> estrategias) {
-        return ApurarVencedorStrategyResolver.builder()
+    public CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver(List<ICriterioJulgamentoStrategy> estrategias) {
+        return CriterioJulgamentoStrategyResolver.builder()
                 .estrategias(estrategias)
                 .build();
     }

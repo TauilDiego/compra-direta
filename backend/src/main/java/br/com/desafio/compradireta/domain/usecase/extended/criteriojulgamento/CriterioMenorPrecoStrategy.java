@@ -1,4 +1,4 @@
-package br.com.desafio.compradireta.domain.usecase.extended.compradireta.apurarvencedor;
+package br.com.desafio.compradireta.domain.usecase.extended.criteriojulgamento;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -8,7 +8,7 @@ import br.com.desafio.compradireta.domain.entity.entities.Proposta;
 import lombok.Builder;
 
 @Builder
-public class ApurarVencedorMenorPrecoStrategy extends ApurarVencedorPorComparacaoStrategy {
+public class CriterioMenorPrecoStrategy extends CriterioPorComparacaoStrategy {
 
     @Override
     public CriterioJulgamento getCriterioJulgamento() {
@@ -21,12 +21,12 @@ public class ApurarVencedorMenorPrecoStrategy extends ApurarVencedorPorComparaca
     }
 
     @Override
-    protected Comparator<BigDecimal> ordemDoMelhorParaOPior() {
-        return Comparator.naturalOrder();
+    protected String nomeDoValor() {
+        return "valor proposto";
     }
 
     @Override
-    protected String mensagemValorAusente() {
-        return "Todas as propostas devem ter valor proposto para o critério MENOR_PRECO";
+    protected Comparator<BigDecimal> ordemDoMelhorParaOPior() {
+        return Comparator.naturalOrder();
     }
 }
