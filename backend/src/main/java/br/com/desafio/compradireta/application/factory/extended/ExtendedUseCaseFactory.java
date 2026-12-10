@@ -37,9 +37,10 @@ public class ExtendedUseCaseFactory {
     }
 
     /**
-     * Recebe todas as estratégias registradas acima. Um critério novo é só mais um @Bean de
-     * ICriterioJulgamentoStrategy: nem o resolvedor nem os use cases
-     * (registro de proposta e apuração do vencedor) mudam.
+     * Recebe todas as estratégias registradas acima. A estratégia de um critério novo é mais um @Bean
+     * de ICriterioJulgamentoStrategy, e nem o resolvedor nem os use cases (registro de proposta e
+     * apuração do vencedor) mudam. O critério em si ainda precisa do valor no enum e de ser liberado
+     * em ValidarRegrasCompraDiretaExtendedUseCaseImpl e no frontend.
      */
     @Bean
     public CriterioJulgamentoStrategyResolver criterioJulgamentoStrategyResolver(List<ICriterioJulgamentoStrategy> estrategias) {

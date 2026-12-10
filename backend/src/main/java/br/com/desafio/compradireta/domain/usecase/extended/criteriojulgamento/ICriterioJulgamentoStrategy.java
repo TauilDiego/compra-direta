@@ -14,9 +14,11 @@ import br.com.desafio.compradireta.domain.entity.entities.Proposta;
  * propostas (menor preço, maior desconto) quanto os que só validam uma condição (inexigibilidade:
  * proposta única da fonte exclusiva).
  * <p>
- * Existe para que nenhum use case decida por {@code if}/{@code switch} de critério: um critério novo
- * é uma implementação nova registrada na factory, e um critério sem implementação é recusado pelo
- * resolvedor, em vez de passar sem validação.
+ * Existe para que nenhum use case decida por {@code if}/{@code switch} de critério: validar a proposta
+ * e apurar o vencedor ficam num lugar só por critério, e um critério sem implementação é recusado
+ * pelo resolvedor em vez de cair num ramo esquecido. Um critério novo ainda exige o valor no enum e
+ * ser liberado na validação da modalidade e no frontend, mas os use cases de proposta e de apuração
+ * não mudam.
  */
 public interface ICriterioJulgamentoStrategy {
 

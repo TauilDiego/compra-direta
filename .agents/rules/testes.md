@@ -56,17 +56,22 @@ mvn test -Dtest='RegistrarPropostaUseCaseTest#deveLancarNegocioExceptionQuandoFo
 class PublicarCompraDiretaUseCaseTest {
     @Mock
     private ICompraDiretaDataProvider compraDiretaDataProvider;
+    @Mock
+    private INotificacaoFornecedorIntegration notificacaoFornecedorIntegration;
+
     private PublicarCompraDiretaUseCase publicarCompraDiretaUseCase;
 
     @BeforeEach
     void setUp() {
         publicarCompraDiretaUseCase = PublicarCompraDiretaUseCase.builder()
                 .compraDiretaDataProvider(compraDiretaDataProvider)
+                .notificacaoFornecedorIntegration(notificacaoFornecedorIntegration)
                 .build();
     }
 
     @Test
     void devePublicarCompraDiretaQuandoCompraEmRascunhoTest() {
+        Fornecedor fornecedor = Fornecedor.builder().id(1L).razaoSocial("Alpha").email("alpha@teste.com").build();
         CompraDireta compraDireta = compraDiretaEmRascunho(fornecedor);
         when(compraDiretaDataProvider.buscarPorId(10L)).thenReturn(Optional.of(compraDireta));
         when(compraDiretaDataProvider.salvar(any(CompraDireta.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -74,6 +79,7 @@ class PublicarCompraDiretaUseCaseTest {
         CompraDiretaResumoOutput output = publicarCompraDiretaUseCase.executar(10L);
 
         assertEquals(StatusCompraDireta.PUBLICADA, output.getStatus());
+        verify(notificacaoFornecedorIntegration).notificarPublicacao(compraDireta);
     }
 ```
 

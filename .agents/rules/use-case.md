@@ -89,8 +89,8 @@ public class PublicarCompraDireta {        // UC-01: sem o sufixo UseCase
 
 Padrões que este projeto adotou a partir do desafio.
 
-- **Estratégia por critério de julgamento** (Feature 2, estendida ao registro de proposta). Tudo
-  o que muda conforme o critério mora numa classe por critério, em
+- **Estratégia por critério de julgamento** (Feature 2, estendida ao registro de proposta). O
+  que muda conforme o critério na proposta e na apuração mora numa classe por critério, em
   `domain/usecase/extended/criteriojulgamento/`, ao lado dos extended use cases, porque também é
   regra pura sem efeito colateral:
   - `ICriterioJulgamentoStrategy`: `getCriterioJulgamento()`, `void validarProposta(Proposta)`
@@ -109,7 +109,11 @@ Padrões que este projeto adotou a partir do desafio.
   - Nome: `Criterio<Variante>Strategy`, com `I` só na interface (não há um único `Impl`).
   - Montagem: um `@Bean` por estratégia (retorno `ICriterioJulgamentoStrategy`) e o resolvedor
     recebendo `List<ICriterioJulgamentoStrategy>`, em `ExtendedUseCaseFactory`.
-  - **Critério novo:** valor no enum `CriterioJulgamento` + uma classe `Criterio...Strategy` + um
-    `@Bean`. Use cases e resolvedor não mudam, e um critério sem estratégia é recusado com 422 em
-    vez de aceitar proposta sem validação. O `ArquiteturaTest` (UC-11) impede os use cases de
-    conhecer uma estratégia concreta.
+  - **Critério novo:** valor no enum `CriterioJulgamento` + uma classe `Criterio...Strategy` com o
+    seu `@Bean` + liberar o critério para a modalidade em
+    `ValidarRegrasCompraDiretaExtendedUseCaseImpl` (hoje só aceita os 3 critérios atuais) + no
+    frontend (`frontend/src/core/constants/criterio-julgamento.js` e as telas que usam a lista).
+    Os use cases de proposta e de apuração e o resolvedor não mudam, e um critério sem estratégia
+    é recusado com 422 pelo resolvedor. O `ArquiteturaTest` (UC-11) só impede os use cases de
+    depender de uma estratégia concreta: ele não detecta um `if` de critério, que continua sendo
+    assunto de revisão.
