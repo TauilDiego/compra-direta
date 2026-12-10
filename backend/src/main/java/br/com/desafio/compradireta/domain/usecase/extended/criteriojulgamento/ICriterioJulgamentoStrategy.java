@@ -17,8 +17,8 @@ import br.com.desafio.compradireta.domain.entity.entities.Proposta;
  * Existe para que nenhum use case decida por {@code if}/{@code switch} de critério: validar a proposta
  * e apurar o vencedor ficam num lugar só por critério, e um critério sem implementação é recusado
  * pelo resolvedor em vez de cair num ramo esquecido. Um critério novo ainda exige o valor no enum e
- * ser liberado na validação da modalidade e no frontend, mas os use cases de proposta e de apuração
- * não mudam.
+ * ser liberado na validação da modalidade e no frontend. A apuração não muda; o registro de proposta
+ * só não muda se o critério disputar um valor que a proposta já tem (preço ou desconto).
  */
 public interface ICriterioJulgamentoStrategy {
 

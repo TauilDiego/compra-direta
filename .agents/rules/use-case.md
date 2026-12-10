@@ -113,7 +113,10 @@ Padrões que este projeto adotou a partir do desafio.
     seu `@Bean` + liberar o critério para a modalidade em
     `ValidarRegrasCompraDiretaExtendedUseCaseImpl` (hoje só aceita os 3 critérios atuais) + no
     frontend (`frontend/src/core/constants/criterio-julgamento.js` e as telas que usam a lista).
-    Os use cases de proposta e de apuração e o resolvedor não mudam, e um critério sem estratégia
-    é recusado com 422 pelo resolvedor. O `ArquiteturaTest` (UC-11) só impede os use cases de
+    O use case de apuração e o resolvedor não mudam, e um critério sem estratégia é recusado com
+    422 pelo resolvedor. O de registro de proposta só não muda se o critério disputar um valor que
+    a `Proposta` já tem (`valorProposto` ou `percentualDesconto`). Um valor novo (ex.: nota técnica)
+    exige campo na entidade `Proposta`, changeset, campo no Input e no Output, e repassá-lo no
+    `RegistrarPropostaUseCase`, que monta a proposta campo a campo. O `ArquiteturaTest` (UC-11) só impede os use cases de
     depender de uma estratégia concreta: ele não detecta um `if` de critério, que continua sendo
     assunto de revisão.

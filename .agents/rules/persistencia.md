@@ -16,7 +16,7 @@ Leia quando: mudar entidade, tabela, changeset Liquibase ou carga de dados.
   `migration/database/` e use o seguinte; hoje, `004`), incluído no fim do `master.xml` com
   `relativeToChangelogFile="true"`.
 - **PER-04 · Identificação do changeset.** `id="NNN-<descricao-kebab>"`, com numeração própria
-  dentro de cada arquivo (começa em `001`, como nos dois existentes), e `author="desafio"`.
+  dentro de cada arquivo (começa em `001`, como nos existentes), e `author="desafio"`.
 - **PER-05 · Nomes no banco.** Tabelas e colunas em `snake_case`; FKs `fk_<tabela>_<referenciada>`;
   constraint única `uk_<tabela>_<colunas>`. A coluna da entidade com nome composto DEVE ter
   `@Column(name = "...")` ou `@JoinColumn(name = "...")` explícito.

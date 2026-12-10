@@ -91,7 +91,7 @@ derrubou só o dela. 31 testes passando, curl com 200 e 404.
 naturezas: comparar (menor preço, maior desconto, com base abstrata comum) e validar
 (inexigibilidade: exatamente 1 proposta). Um resolvedor indexa as estratégias por critério e é
 montado na factory com a `List` de todas, então a estratégia de um critério novo é classe +
-`@Bean`, sem mexer nos use cases (o critério ainda precisa entrar no enum, na validação da
+`@Bean`, sem mexer no use case de apuração (o critério ainda precisa entrar no enum, na validação da
 modalidade e no frontend). O empate não está no enunciado, e a regra adotada (vence a proposta enviada primeiro) ficou registrada como
 ponto a validar com o negócio.
 
@@ -168,8 +168,14 @@ implementa tende a confirmar a própria justificativa.
 validar a proposta e apurar o vencedor, sem `if` no use case, e um critério sem estratégia recusado
 com 422 pelo resolvedor em vez de cair num ramo esquecido. Comentários, rules (`use-case.md`) e
 README foram alinhados a isso, e a receita de critério novo passou a listar tudo o que ele exige:
-enum, estratégia com `@Bean`, validação da modalidade e frontend. A promessa que fica é que os use
-cases de proposta e de apuração não mudam.
+enum, estratégia com `@Bean`, validação da modalidade e frontend, e, se o critério disputar um
+valor novo, campo na proposta e changeset. A promessa que fica é que a apuração não muda, que é o que
+o enunciado pede (`DESAFIO.md:101-102`).
+
+**O mesmo erro, de novo, no PR da correção:** a revisão do `pre-push` sobre o próprio PR de
+documentação achou mais três frases do mesmo tipo: "a mensagem leva só o id" (leva id, número e
+data), o "reforço da FT-09" anunciado aqui sem ter sido escrito na regra, e "o registro de proposta
+não muda" sem a ressalva do valor novo. As três foram corrigidas antes do merge.
 
 **Regra que nasceu:** reforço da FT-09 em vez de regra nova. Afirmação sobre comportamento (o que
 "aconteceria" sem a mudança, o que um teste "garante") é conferida no fluxo inteiro, de ponta a

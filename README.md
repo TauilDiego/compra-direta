@@ -123,7 +123,7 @@ sequenceDiagram
     participant Con as Consumidor
     Usuario->>Pub: POST /publicar
     Pub->>DB: status PUBLICADA
-    Pub->>MQ: compra-direta.publicada (só o id)
+    Pub->>MQ: compra-direta.publicada (id, número e data)
     Pub-->>Usuario: 200, sem esperar a notificação
     MQ->>Con: entrega pela fila notificar-fornecedores
     Con->>DB: relê a compra
@@ -143,10 +143,12 @@ sequenceDiagram
   sem `if` de critério, e um teste ArchUnit impede que dependam de uma estratégia concreta.
   Critério sem estratégia registrada é recusado com 422.
 - **Um 4º critério** exige o valor no enum, a classe da estratégia com seu `@Bean`, e liberar o
-  critério na validação da modalidade e na tela. Os use cases de proposta e de apuração não mudam.
+  critério na validação da modalidade e na tela. A apuração não muda. O registro de proposta também
+  não muda se o critério disputar um valor que a proposta já tem (preço ou desconto); um valor novo,
+  como uma nota técnica, pede campo novo na proposta, changeset e repassá-lo no registro.
 - **Notificação estritamente pelo RabbitMQ.** O domínio só conhece a porta; a topologia
   (exchange, fila, DLX e DLQ) é declarada em código, com nomes vindos de configuração. A mensagem
-  leva só o id, e o consumidor relê a compra: se ela foi cancelada ou homologada enquanto a
+  leva o id e dados mínimos (número e data de publicação), e o consumidor relê a compra: se ela foi cancelada ou homologada enquanto a
   mensagem esperava, a mensagem é descartada com log, sem retry.
 - **Idempotência em duas camadas:** checagem no use case e constraint única no banco, para
   entregas concorrentes.
