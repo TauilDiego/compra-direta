@@ -90,12 +90,14 @@ derrubou só o dela. 31 testes passando, curl com 200 e 404.
 **Decisões:** a interface `apurar(List<Proposta>) → Proposta | NegocioException` acomoda as duas
 naturezas: comparar (menor preço, maior desconto, com base abstrata comum) e validar
 (inexigibilidade: exatamente 1 proposta). Um resolvedor indexa as estratégias por critério e é
-montado na factory com a `List` de todas, então um critério novo é classe + `@Bean`. O empate não
-está no enunciado, e a regra adotada (vence a proposta enviada primeiro) ficou registrada como
+montado na factory com a `List` de todas, então a estratégia de um critério novo é classe +
+`@Bean`, sem mexer no use case de apuração (o critério ainda precisa entrar no enum, na validação da
+modalidade e no frontend). O empate não está no enunciado, e a regra adotada (vence a proposta enviada primeiro) ficou registrada como
 ponto a validar com o negócio.
 
-**Regra que nasceu:** UC-11 executável no `ArquiteturaTest`. Nenhum use case pode depender de uma
-estratégia concreta, e a regra foi provada com uma violação injetada.
+**Regra que nasceu:** a parte verificável da UC-11 virou teste no `ArquiteturaTest`: nenhum use
+case pode depender de uma estratégia concreta, e a regra foi provada com uma violação injetada. O
+teste não detecta um `if` de critério; isso continua sendo assunto de revisão.
 
 **Evidência:** 51 testes; pela API, as 3 compras da demo homologadas com o vencedor esperado e 422
 na compra sem propostas.
@@ -140,5 +142,50 @@ passou a representar o critério inteiro (`ICriterioJulgamentoStrategy` com `val
 **Evidência de que o comportamento não mudou:** antes da mudança, um script enviou à API 12
 propostas, válidas e inválidas, nos 3 critérios (valor ausente, zero, negativo, campo trocado,
 prazo ausente). Depois da mudança, o mesmo script deu saída idêntica (HTTP e mensagem, `diff`
-vazio). Testes: 70 (7 novos de validação nas estratégias). A UC-11 do `ArquiteturaTest` foi
-provada de novo com uma violação injetada no `RegistrarPropostaUseCase`.
+vazio). Testes: 70 (7 novos de validação nas estratégias). A regra UC-11 do `ArquiteturaTest` (use
+case não depende de estratégia concreta) foi provada de novo com uma violação injetada no
+`RegistrarPropostaUseCase`.
+
+## 8. Erro da IA: justificativa exagerada no refactor da validação de proposta
+
+**Pedido:** o mesmo da seção 7, levar a validação da proposta para a estratégia do critério.
+
+**Erro da IA:** para justificar o refactor, a IA afirmou no código, nas rules, no `MELHORIAS.md` e
+no README que, com o `if` antigo, um 4º critério "entraria sem validação", e que um critério novo
+seria só "uma classe e um `@Bean`". As duas frases olhavam só o método alterado. No fluxo inteiro,
+a criação da compra já barraria o critério: `ValidarRegrasCompraDiretaExtendedUseCaseImpl` só
+aceita os 3 critérios atuais por modalidade, e o frontend também fixa a lista. Na mesma linha, a
+documentação dava a entender que o `ArquiteturaTest` garantia a ausência de `if` de critério,
+quando ele só impede o use case de depender de uma estratégia concreta.
+
+**Como foi percebido:** duas revisões independentes pegaram o mesmo erro. Primeiro a revisão
+adversarial disparada pelo hook `pre-push` (achado R-01, e R-02 para o ArchUnit). Depois, uma
+avaliação externa independente chegou à mesma conclusão. Duas leituras sem o viés de quem
+escreveu o código convergindo no mesmo ponto é o valor de ter revisão adversarial: a IA que
+implementa tende a confirmar a própria justificativa.
+
+**Correção:** o refactor continua valendo pelos motivos corretos: um lugar só por critério para
+validar a proposta e apurar o vencedor, sem `if` no use case, e um critério sem estratégia recusado
+com 422 pelo resolvedor em vez de cair num ramo esquecido. Comentários, rules (`use-case.md`) e
+README foram alinhados a isso, e a receita de critério novo passou a listar tudo o que ele exige:
+enum, estratégia com `@Bean`, validação da modalidade e frontend, e, se o critério disputar um
+valor novo, campo na proposta e changeset. A promessa que fica é que a apuração não muda, que é o que
+o enunciado pede (`DESAFIO.md:101-102`).
+
+**O mesmo erro, de novo, no PR da correção:** a revisão do `pre-push` sobre o próprio PR de
+documentação achou mais três frases do mesmo tipo: "a mensagem leva só o id" (leva id, número e
+data), o "reforço da FT-09" anunciado aqui sem ter sido escrito na regra, e "o registro de proposta
+não muda" sem a ressalva do valor novo. As três foram corrigidas antes do merge.
+
+**Regra que nasceu:** reforço da FT-09 em vez de regra nova. Afirmação sobre comportamento (o que
+"aconteceria" sem a mudança, o que um teste "garante") é conferida no fluxo inteiro, de ponta a
+ponta pela API, e não só no método alterado, do mesmo jeito que um "foi pedido" exige o trecho
+citado.
+
+**Outros achados da mesma avaliação externa,** corrigidos cada um em sua branch:
+- o hook `pre-commit` escondia erro de compilação: bloqueava sem mensagem, por causa do `set -e`
+  com `grep` sem casamento (`fix(hooks): pre-commit mostra erro de compilação`);
+- a notificação ignorava o status da compra e notificava compra já cancelada ou homologada; nasceu
+  a MSG-12 em `mensageria.md` (`fix(notificacao): não notifica compra que já não aceita proposta`);
+- o `demo.sh`/`dev.sh` podia zerar o banco da main numa worktree criada sem a skill
+  (`fix(scripts): recusa worktree criada sem .env.worktree`).

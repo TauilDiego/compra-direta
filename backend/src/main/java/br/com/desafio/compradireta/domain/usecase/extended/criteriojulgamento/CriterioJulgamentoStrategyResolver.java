@@ -9,8 +9,10 @@ import br.com.desafio.compradireta.domain.validation.Validator;
 import lombok.Builder;
 
 /**
- * Indexa as estratégias registradas pelo critério que cada uma declara. Um critério novo entra
- * registrando uma implementação nova na factory, sem alterar esta classe nem os use cases.
+ * Indexa as estratégias registradas pelo critério que cada uma declara. A estratégia de um critério
+ * novo entra registrando uma implementação nova na factory, sem alterar esta classe nem a apuração
+ * (o critério também precisa existir no enum e ser liberado na validação da modalidade e no
+ * frontend; se disputar um valor novo, a proposta também precisa ganhar esse campo). Critério sem estratégia é recusado com NegocioException.
  */
 public class CriterioJulgamentoStrategyResolver {
 

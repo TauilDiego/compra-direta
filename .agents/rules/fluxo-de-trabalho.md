@@ -34,7 +34,9 @@ Leia quando: sempre, antes de começar.
 - **FT-09 · Comunicação.** Relato curto, em português, em linguagem direta: o que mudou, a
   evidência e o que ficou em aberto. Ao rodar algo demorado ou que altere estado (banco, fila,
   processos), diga antes o que vai fazer. Ao dizer que algo "foi pedido" (enunciado, issue, dono),
-  cite o trecho (`arquivo:linha`). Observação sua é observação, não requisito.
+  cite o trecho (`arquivo:linha`). Observação sua é observação, não requisito. Afirmação sobre
+  comportamento (o que "aconteceria" sem a mudança, o que um teste "garante", o que "não muda")
+  DEVE ser conferida no fluxo inteiro, da API ao banco, e não só no método alterado.
 
 ## Exemplo correto
 

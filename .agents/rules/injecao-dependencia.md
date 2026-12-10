@@ -43,9 +43,11 @@ Verificação automática: `ArquiteturaTest` (DI-01, DI-02).
 
 ```java
 @Bean
-public PublicarCompraDiretaUseCase publicarCompraDiretaUseCase(ICompraDiretaDataProvider compraDiretaDataProvider) {
+public PublicarCompraDiretaUseCase publicarCompraDiretaUseCase(ICompraDiretaDataProvider compraDiretaDataProvider,
+        INotificacaoFornecedorIntegration notificacaoFornecedorIntegration) {
     return PublicarCompraDiretaUseCase.builder()
             .compraDiretaDataProvider(compraDiretaDataProvider)
+            .notificacaoFornecedorIntegration(notificacaoFornecedorIntegration)
             .build();
 }
 

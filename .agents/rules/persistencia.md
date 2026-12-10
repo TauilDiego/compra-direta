@@ -12,10 +12,11 @@ Leia quando: mudar entidade, tabela, changeset Liquibase ou carga de dados.
   `changelog-001-estrutura.xml`, `changelog-002-carga-dados.xml` ou em qualquer changelog já
   mergeado. O Liquibase grava o checksum e a aplicação não sobe. Mudança = changeset novo.
 - **PER-03 · Um arquivo por assunto.** Mudança nova DEVE ir num arquivo novo
-  `changelog-NNN-<assunto-kebab>.xml`, com NNN sequencial (o próximo é `003`), incluído no fim do
-  `master.xml` com `relativeToChangelogFile="true"`.
+  `changelog-NNN-<assunto-kebab>.xml`, com NNN sequencial (veja o maior NNN em
+  `migration/database/` e use o seguinte; hoje, `004`), incluído no fim do `master.xml` com
+  `relativeToChangelogFile="true"`.
 - **PER-04 · Identificação do changeset.** `id="NNN-<descricao-kebab>"`, com numeração própria
-  dentro de cada arquivo (começa em `001`, como nos dois existentes), e `author="desafio"`.
+  dentro de cada arquivo (começa em `001`, como nos existentes), e `author="desafio"`.
 - **PER-05 · Nomes no banco.** Tabelas e colunas em `snake_case`; FKs `fk_<tabela>_<referenciada>`;
   constraint única `uk_<tabela>_<colunas>`. A coluna da entidade com nome composto DEVE ter
   `@Column(name = "...")` ou `@JoinColumn(name = "...")` explícito.
