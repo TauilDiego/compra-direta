@@ -6,6 +6,7 @@
 #   scripts/dev.sh status                      mostra portas, banco e vhost de cada cópia
 #   scripts/dev.sh worktree-nova <slug>        cria branch feat/<slug> + worktree isolada
 #   scripts/dev.sh worktree-encerrar <slug> [--forcar]
+#   scripts/dev.sh hooks                       ativa os hooks versionados em .githooks/ (vale para todas as cópias)
 #
 # Isolamento: uma infra só (docker compose), mas cada worktree tem database, vhost e portas
 # próprios, definidos no .env.worktree da raiz dela. A main não tem .env.worktree (slot 0).
@@ -206,11 +207,17 @@ cmd_worktree_encerrar() {
     fi
 }
 
+cmd_hooks() {
+    git -C "$MAIN" config core.hooksPath .githooks
+    log "hooks ativos (core.hooksPath=.githooks): pre-commit (testes), commit-msg (FT-05), pre-push (revisão adversarial)"
+}
+
 case "${1:-}" in
     subir) shift; cmd_subir "$@" ;;
     derrubar) shift; cmd_derrubar "$@" ;;
     status) cmd_status ;;
     worktree-nova) shift; cmd_worktree_nova "$@" ;;
     worktree-encerrar) shift; cmd_worktree_encerrar "$@" ;;
-    *) sed -n '2,10p' "$0"; exit 1 ;;
+    hooks) cmd_hooks ;;
+    *) sed -n '2,11p' "$0"; exit 1 ;;
 esac

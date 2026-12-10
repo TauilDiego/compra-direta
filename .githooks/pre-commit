@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Roda a suíte do backend (inclui ArquiteturaTest) quando o commit mexe no backend.
+# Pular uma vez: git commit --no-verify (só com OK do dono, FT-05).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if ! git diff --cached --name-only --diff-filter=ACMRD | grep -q '^backend/'; then
+    exit 0
+fi
+
+echo "[pre-commit] commit mexe no backend: rodando os testes..."
+if ! saida=$(backend/mvnw -q -B -f backend/pom.xml test 2>&1); then
+    printf '%s\n' "$saida" | grep -E '<<< FAILURE|was violated|Tests run:.*Failures: [1-9]|Tests run:.*Errors: [1-9]' | sort -u | head -12
+    echo "[pre-commit] testes falharam: commit bloqueado." >&2
+    exit 1
+fi
+total=$( (cat backend/target/surefire-reports/*.txt 2>/dev/null || true) | awk -F'[ ,]+' '/Tests run/{t+=$3} END{print t+0}')
+echo "[pre-commit] $total testes passando."

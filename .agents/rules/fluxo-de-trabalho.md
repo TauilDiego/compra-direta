@@ -20,7 +20,9 @@ Leia quando: sempre, antes de começar.
 - **FT-05 · Git.** Commits pequenos, em português, no formato `tipo(escopo): resumo`, como no
   histórico: `chore: ...`, `fix(frontend): ...`, `feat(apuracao): ...`. A IA NÃO DEVE dar push,
   reescrever histórico (`--amend` ou `rebase` em commit já compartilhado), mergear na `main` nem
-  apagar branch sem OK do dono.
+  apagar branch sem OK do dono. Os hooks de `.githooks/` (testes, formato da mensagem, revisão
+  adversarial) NÃO DEVEM ser contornados com `--no-verify` ou `REVISAO_*=0` sem OK do dono: hook
+  bloqueando é sinal para investigar (FT-03), não obstáculo.
 - **FT-06 · Uma frente por worktree.** Trabalho paralelo ou fora do escopo atual DEVE ir para uma
   worktree própria (skill `worktree-nova`), nunca para a cópia de outra frente.
 - **FT-07 · Ambiente isolado.** Ferramentas só via `mise.toml`, infraestrutura só via

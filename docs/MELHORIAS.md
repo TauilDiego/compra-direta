@@ -14,6 +14,7 @@ arquitetura.
 | Regras executáveis (ArchUnit) | camadas, DI, use cases, portas, estratégias e nome de teste viram teste que falha | `ArquiteturaTest`, `ConvencaoDeTestesTest` |
 | Constraint única em `notificacao_fornecedor` | o check `existePor...` sozinho deixa duplicar sob entregas concorrentes | `changelog-003` |
 | Validação da proposta pela estratégia do critério | o registro de proposta escolhia por `if` qual valor exigir. Com um 4º critério, nenhum ramo casaria e a proposta entraria sem validação. Agora cada critério valida a proposta e apura o vencedor numa classe só, com as mesmas mensagens | `refactor(proposta)` |
+| Hooks de git versionados | testes antes de cada commit no backend, formato de mensagem do FT-05 e revisão adversarial por IA antes do push, sem dependência nova (hooks nativos em vez de husky) | `.githooks/` |
 | Demo com datas relativas | a carga original tem prazo de proposta vencido (10/2026); a demo cria tudo pela API com prazo futuro | `scripts/demo.sh` |
 | Ambiente isolado por worktree | várias frentes em paralelo sem dividir banco, fila e portas | `scripts/dev.sh` |
 | `docker-compose` com nome de projeto fixo | sem isso o compose usa o nome da pasta e duplica containers em outra cópia | `docker-compose.yml` |

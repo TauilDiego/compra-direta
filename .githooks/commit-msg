@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Formato do FT-05: tipo(escopo): resumo  (escopo opcional).
+set -euo pipefail
+primeira=$(head -n1 "$1")
+padrao='^(feat|fix|refactor|docs|test|chore|build|ci|perf|style)(\([a-z0-9-]+\))?: .+'
+if [[ "$primeira" =~ $padrao || "$primeira" =~ ^(Merge|Revert|fixup!|squash!) ]]; then
+    exit 0
+fi
+echo "[commit-msg] fora do formato 'tipo(escopo): resumo' (FT-05): $primeira" >&2
+echo "[commit-msg] tipos: feat fix refactor docs test chore build ci perf style" >&2
+exit 1

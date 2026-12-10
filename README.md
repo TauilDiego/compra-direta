@@ -7,7 +7,7 @@ propostas, apuração do vencedor e notificação via RabbitMQ.
 - Contexto para IA: [`AGENTS.md`](AGENTS.md) e [`.agents/rules/`](.agents/rules)
 - Processo com IA: [`docs/PROCESSO-IA.md`](docs/PROCESSO-IA.md) · Melhorias: [`docs/MELHORIAS.md`](docs/MELHORIAS.md)
 
-Rodar tudo: `mise install && scripts/dev.sh subir` · Testes: `cd backend && ./mvnw test`
+Rodar tudo: `mise install && scripts/dev.sh hooks && scripts/dev.sh subir` · Testes: `cd backend && ./mvnw test`
 
 ## Decisões de design
 

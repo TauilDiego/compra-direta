@@ -42,6 +42,7 @@ frontend com `scripts/dev.sh subir`**, que usa as portas, o banco e o vhost dela
 | Só as regras de arquitetura | `mvn test -Dtest='ArquiteturaTest,ConvencaoDeTestesTest'` |
 | Frontend (`:8081`) | `cd frontend && npm ci && npm run serve` |
 | Subir/derrubar tudo, inclusive em worktree | skills `subir-ambiente` / `derrubar-ambiente` |
+| Ativar os hooks de git (uma vez por clone) | `scripts/dev.sh hooks` |
 
 Swagger: `http://localhost:8080/swagger-ui.html` · RabbitMQ: `http://localhost:15672` (guest/guest).
 
@@ -77,6 +78,18 @@ O domínio nunca importa `adapter`, `application` ou `org.springframework`. Isso
 | `worktree-nova` / `worktree-encerrar` | abre ou fecha uma frente de trabalho isolada (branch, banco, vhost e portas próprios) |
 | `novo-use-case` | cria use case + Input/Output/converter + bean na factory + teste, no padrão do projeto |
 | `preparar-demo` | zera o banco e cria compras nos 3 cenários de critério, prontas para apurar |
+| `revisao-adversarial` | tenta quebrar as mudanças (regras, bugs, docs) e devolve relatório com evidência, sem corrigir |
+
+## Hooks de git (`.githooks/`, ativados por `scripts/dev.sh hooks`)
+
+| Hook | Faz | Bloqueia quando |
+|---|---|---|
+| `pre-commit` | roda a suíte do backend se o commit mexe em `backend/` | algum teste falha (inclui `ArquiteturaTest`) |
+| `commit-msg` | confere o formato do FT-05 | a 1ª linha não é `tipo(escopo): resumo` |
+| `pre-push` | roda a skill `revisao-adversarial` (modo diff) num `claude -p` sobre os commits que vão subir; relatório em `.run/revisao-adversarial/` | há achado `ALTA` (`REVISAO_BLOQUEIA=0` sobe assim mesmo; `REVISAO_ADVERSARIAL=0` pula) |
+
+Sem o CLI `claude`, o `pre-push` avisa e libera. `--no-verify` pula tudo e, para a IA, exige OK do
+dono (FT-05).
 
 ## Definição de pronto
 
