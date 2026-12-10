@@ -26,6 +26,11 @@ public class CompraDiretaPublicadaConsumer {
     public void receber(CompraDiretaPublicadaMessage mensagem) {
         RegistrarNotificacoesPublicacaoOutput output =
                 registrarNotificacoesPublicacaoUseCase.executar(mensagem.getCompraDiretaId());
+        if (output.isIgnoradaPorStatus()) {
+            LOGGER.info("Compra direta {} ({}) ignorada: status {}, nenhuma notificação registrada",
+                    mensagem.getCompraDiretaId(), mensagem.getNumero(), output.getStatusCompraDireta());
+            return;
+        }
         LOGGER.info("Compra direta {} ({}) publicada: {} notificação(ões) registrada(s), {} já existente(s)",
                 mensagem.getCompraDiretaId(), mensagem.getNumero(), output.getNotificacoesRegistradas(),
                 output.getNotificacoesJaExistentes());
