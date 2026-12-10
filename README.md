@@ -1,6 +1,9 @@
-# Compra Direta: desafio técnico (trilha com IA)
+# Compra Direta
 
-- Enunciado e setup original: [`DESAFIO.md`](DESAFIO.md), [`GUIDELINE.md`](GUIDELINE.md), `DESAFIO-IA.html`
+Cadastro de compras diretas (dispensa e inexigibilidade de licitação): convite a fornecedores,
+propostas, apuração do vencedor e notificação via RabbitMQ.
+
+- Especificação e setup: [`DESAFIO.md`](DESAFIO.md), [`GUIDELINE.md`](GUIDELINE.md), `DESAFIO-IA.html`
 - Contexto para IA: [`AGENTS.md`](AGENTS.md) e [`.agents/rules/`](.agents/rules)
 - Roteiro da apresentação: [`docs/APRESENTACAO.md`](docs/APRESENTACAO.md)
 - Processo com IA: [`docs/PROCESSO-IA.md`](docs/PROCESSO-IA.md) · Melhorias: [`docs/MELHORIAS.md`](docs/MELHORIAS.md)
