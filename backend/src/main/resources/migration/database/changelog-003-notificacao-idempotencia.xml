@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Idempotência do consumidor da fila de notificação (mensageria.md, MSG-10): no máximo uma
+         notificação por fornecedor em cada compra direta, mesmo com entregas concorrentes. -->
+    <changeSet id="001-unicidade-notificacao-por-compra-e-fornecedor" author="desafio">
+        <addUniqueConstraint
+                tableName="notificacao_fornecedor"
+                columnNames="compra_direta_id, fornecedor_id"
+                constraintName="uk_notificacao_fornecedor_compra_direta_fornecedor"/>
+    </changeSet>
+
+</databaseChangeLog>

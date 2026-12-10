@@ -5,8 +5,7 @@ Escopo: `application/config/Rabbit*`, `application/config/MensageriaProperties`,
 `adapter/entrypoint/consumer/**`, bloco `compra-direta.mensageria` do `application.yml`.
 Leia quando: mexer em topologia, produtor, consumidor, retry ou DLQ.
 
-> Padrão novo no projeto (Feature 1). Até a feature existir, os exemplos apontam para os análogos
-> mais próximos. Depois, para os arquivos reais.
+> Padrão introduzido pela Feature 1. Os exemplos apontam para os arquivos reais.
 
 ## Regras
 
@@ -51,10 +50,22 @@ Leia quando: mexer em topologia, produtor, consumidor, retry ou DLQ.
 
 ## Exemplo correto
 
-Análogos que já existem:
-- Porta + implementação montada em factory: `INotificacaoFornecedorDataProvider` →
-  `NotificacaoFornecedorDataProviderImpl` → `DataProviderFactory#notificacaoFornecedorDataProvider`.
-- Entrypoint fino: `CompraDiretaController#publicar` só chama `publicarCompraDiretaUseCase.executar(id)`.
+| Peça | Arquivo |
+|---|---|
+| Porta | `domain/interfaces/integration/INotificacaoFornecedorIntegration` (`notificarPublicacao(CompraDireta)`) |
+| Uso da porta, depois do `salvar` | `PublicarCompraDiretaUseCase` |
+| Produtor + contrato + converter | `adapter/gateway/integration/notificacao/` (`NotificacaoFornecedorIntegrationImpl`, `CompraDiretaPublicadaMessage`, `CompraDiretaPublicadaMessageConverter`) |
+| Montagem do produtor | `application/factory/integration/IntegrationFactory` |
+| Topologia + conversor JSON | `application/config/RabbitMQConfig` |
+| Nomes | `application/config/MensageriaProperties` + bloco `compra-direta.mensageria` do `application.yml` |
+| Retry/DLQ | `spring.rabbitmq.listener.simple` no `application.yml` |
+| Consumidor fino | `adapter/entrypoint/consumer/compradireta/CompraDiretaPublicadaConsumer` |
+| Regra idempotente | `domain/usecase/notificacao/registrar/RegistrarNotificacoesPublicacaoUseCase` |
+| Constraint única | `changelog-003-notificacao-idempotencia.xml` |
+
+**Contrato da mensagem:** mora com o produtor (`adapter/gateway/integration/<assunto>/`), e o
+consumidor o importa. Num sistema distribuído cada lado teria a sua cópia. Aqui produtor e
+consumidor estão no mesmo deploy, e um contrato único evita divergência silenciosa.
 
 ## Contraexemplo
 
@@ -71,7 +82,10 @@ public void receber(CompraDireta compra) {                                   // 
 
 ## Verificação manual
 
-Painel `http://localhost:15672` → *Queues*: a fila principal e a `.dlq` existem; publicar uma
+Painel `http://localhost:15672` → *Queues* (os números do painel atualizam a cada ~5 s; durante o
+retry, 1 s + 2 s, a mensagem ainda aparece na fila principal): a fila principal e a `.dlq` existem; publicar uma
 compra faz a fila principal processar a mensagem; `GET /api/compras-diretas/{id}/notificacoes`
 lista um registro por fornecedor convidado; republicar a mesma mensagem pelo painel (*Publish
-message*) não cria registro novo.
+message*, com `content_type = application/json`) não cria registro novo, e o log do consumidor
+diz "0 notificação(ões) registrada(s), N já existente(s)"; uma mensagem com `compraDiretaId`
+inexistente é retentada 3 vezes (`Retries exhausted` no log) e termina na `.dlq`.

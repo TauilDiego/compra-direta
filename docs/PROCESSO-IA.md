@@ -82,3 +82,37 @@ derrubou só o dela. 31 testes passando, curl com 200 e 404.
 | FT-08 (escopo mínimo) parecia conflitar com UC-12 (mover DTO) | FT-08 ganhou a exceção explícita: o que uma regra exige é escopo |
 | Nenhuma regra dizia se controller tem teste | TST-11: controller não tem teste unitário; HTTP é verificado por curl |
 | `AGENTS.md` mostrava `mvn ...` sem dizer "via mise" nem "em worktree use o script" | nota nos Comandos |
+
+## 5. Feature 2 (Strategy)
+
+**Pedido:** apurar o vencedor por critério sem `if`/`switch` no use case.
+
+**Decisões:** a interface `apurar(List<Proposta>) → Proposta | NegocioException` acomoda as duas
+naturezas: comparar (menor preço, maior desconto, com base abstrata comum) e validar
+(inexigibilidade: exatamente 1 proposta). Um resolvedor indexa as estratégias por critério e é
+montado na factory com a `List` de todas, então um critério novo é classe + `@Bean`. O empate não
+está no enunciado, e a regra adotada (vence a proposta enviada primeiro) ficou registrada como
+ponto a validar com o negócio.
+
+**Regra que nasceu:** UC-11 executável no `ArquiteturaTest`. Nenhum use case pode depender de uma
+estratégia concreta, e a regra foi provada com uma violação injetada.
+
+**Evidência:** 51 testes; pela API, as 3 compras da demo homologadas com o vencedor esperado e 422
+na compra sem propostas.
+
+## 6. Feature 1 (RabbitMQ) e um falso alarme diagnosticado
+
+**Pedido:** notificar fornecedores na publicação, estritamente via fila, com DLQ e idempotência.
+
+**Evidência real no broker:** topologia criada pelo código (fila com `x-dead-letter-*`); uma
+notificação por convidado; a mesma mensagem republicada duas vezes pelo painel não duplicou nada
+(log: "0 registradas, 3 já existentes"); mensagem de compra inexistente retentada e enviada à DLQ.
+
+**Falso alarme:** logo após publicar a mensagem inválida, o painel mostrava a mensagem na fila
+principal e a DLQ vazia. Isso parecia DLQ mal configurada. Em vez de mexer em
+`default-requeue-rejected` ou nos argumentos da fila (FT-03), a investigação foi ao log e aos
+contadores de novo: a leitura tinha caído na janela de retry (1 s + 2 s) e no intervalo de
+amostragem do painel (~5 s). Segundos depois: fila principal 0, DLQ 1, e
+`RejectAndDontRequeueRecoverer: Retries exhausted` no log. Não houve correção. A janela de tempo
+ficou documentada em "Verificação manual" da `mensageria.md`, para ninguém "consertar" o que está
+certo.

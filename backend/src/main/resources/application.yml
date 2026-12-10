@@ -27,6 +27,16 @@ spring:
     port: 5672
     username: guest
     password: guest
+    # Retry do consumidor (mensageria.md, MSG-07): 3 tentativas com backoff exponencial; esgotadas,
+    # a mensagem é rejeitada sem requeue e o broker a manda para a DLQ (dead-letter da fila).
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
 
   web:
     cors:
@@ -38,6 +48,11 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
-# TODO (DESAFIO - RabbitMQ): defina aqui as propriedades da sua topologia (exchange, routing key,
-# filas, DLQ) e leia-as via uma classe de propriedades de configuração (veja o padrão usado
-# em outras configurações do projeto).
+# Topologia RabbitMQ (mensageria.md, MSG-04/MSG-05), lida por application/config/MensageriaProperties.
+compra-direta:
+  mensageria:
+    exchange: compra-direta.eventos
+    routing-key-compra-publicada: compra-direta.publicada
+    fila-notificacao: compra-direta.publicada.notificar-fornecedores
+    exchange-dlx: compra-direta.eventos.dlx
+    fila-notificacao-dlq: compra-direta.publicada.notificar-fornecedores.dlq

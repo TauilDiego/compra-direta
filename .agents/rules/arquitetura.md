@@ -37,14 +37,14 @@ Verificação automática: `ArquiteturaTest` (o ID da regra aparece na mensagem 
 | DTO compartilhado entre ações | `domain/usecase/<agregado>/dto` | `compradireta/dto/CompraDiretaResumoOutput` |
 | Regra reutilizável sem efeito colateral | `domain/usecase/extended/<agregado>/<acao>` | `extended/compradireta/validarregras/` |
 | Porta de dados | `domain/interfaces/dataprovider` | `ICompraDiretaDataProvider` |
-| Porta de integração (fila, serviço externo) | `domain/interfaces/integration` | ver `mensageria.md` |
+| Porta de integração (fila, serviço externo) | `domain/interfaces/integration` | `INotificacaoFornecedorIntegration` |
 | Exceção de domínio | `domain/exception` | `NegocioException` |
 | Controller REST | `adapter/entrypoint/controller/<agregado>` | `compradireta/CompraDiretaController` |
-| Consumidor de fila | `adapter/entrypoint/consumer/<agregado>` | ver `mensageria.md` |
+| Consumidor de fila | `adapter/entrypoint/consumer/<agregado>` | `compradireta/CompraDiretaPublicadaConsumer` |
 | Implementação de porta de dados + JpaRepository | `adapter/gateway/dataprovider/<agregado>` | `compradireta/CompraDiretaDataProviderImpl` |
-| Implementação de porta de integração | `adapter/gateway/integration/<assunto>` | ver `mensageria.md` |
+| Implementação de porta de integração | `adapter/gateway/integration/<assunto>` | `notificacao/NotificacaoFornecedorIntegrationImpl` |
 | Factory (montagem de beans) | `application/factory/<tipo>` | `usecase/CompraDiretaUseCaseFactory` |
-| Configuração de infraestrutura | `application/config` | `WebConfig`, `SwaggerConfig` |
+| Configuração de infraestrutura | `application/config` | `WebConfig`, `SwaggerConfig`, `RabbitMQConfig` |
 
 Nomes de pacote em minúsculas, sem separador (`compradireta`, `unidadecompradora`,
 `categoriacompra`).

@@ -18,7 +18,9 @@ Atalho: skill `novo-use-case`.
   `Long id` quando só precisa do id (`PublicarCompraDiretaUseCase#executar(Long)`) e um `Input`
   quando há mais de um campo (`CriarCompraDiretaUseCase#executar(CriarCompraDiretaInput)`).
 - **UC-04 · Devolve Output, nunca entidade.** `executar` DEVE devolver um `Output` (ou `List` de
-  Output), montado por um converter. Ações que mudam o status de uma compra devolvem
+  Output). Quando ele vem de uma entidade, é montado por um converter. Quando é um resumo
+  calculado no próprio use case (contadores), pelo builder do Output
+  (`RegistrarNotificacoesPublicacaoUseCase`). Ações que mudam o status de uma compra devolvem
   `CompraDiretaResumoOutput` via `CompraDiretaResumoOutputConverter.converter(...)`.
 - **UC-05 · Validação.** Regra violada DEVE usar `Validator.isTrue / notNull / notBlank`, que lança
   `NegocioException`. Recurso inexistente DEVE usar

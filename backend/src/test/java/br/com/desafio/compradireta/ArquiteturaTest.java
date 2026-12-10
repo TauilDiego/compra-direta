@@ -88,6 +88,25 @@ class ArquiteturaTest {
             .because("PA-03: implementações de porta ficam em adapter/gateway/dataprovider (portas-e-adapters.md)");
 
     @ArchTest
+    static final ArchRule portasDeIntegracaoSaoInterfacesComPrefixoI = classes()
+            .that().resideInAPackage("..domain.interfaces.integration..")
+            .should().beInterfaces()
+            .andShould().haveNameMatching(".*\\.I[A-Z][A-Za-z]*Integration")
+            .because("PA-05: portas de integração são interfaces I<Assunto>Integration (portas-e-adapters.md)");
+
+    @ArchTest
+    static final ArchRule implementacoesDeIntegracaoNoGateway = classes()
+            .that().haveSimpleNameEndingWith("IntegrationImpl")
+            .should().resideInAPackage("..adapter.gateway.integration..")
+            .because("PA-05: implementações de integração ficam em adapter/gateway/integration (portas-e-adapters.md)");
+
+    @ArchTest
+    static final ArchRule rabbitTemplateSoNoGatewayDeIntegracao = noClasses()
+            .that().resideOutsideOfPackages("..adapter.gateway.integration..", "..application..")
+            .should().dependOnClassesThat().haveFullyQualifiedName("org.springframework.amqp.rabbit.core.RabbitTemplate")
+            .because("MSG-02: só o adapter de integração publica na fila; a factory apenas o monta (mensageria.md)");
+
+    @ArchTest
     static final ArchRule useCaseNaoConheceEstrategiaConcreta = noClasses()
             .that().resideInAPackage("..domain.usecase..")
             .and().resideOutsideOfPackage("..domain.usecase.extended..")

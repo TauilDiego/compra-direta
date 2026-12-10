@@ -59,7 +59,7 @@ public ICompraDiretaDataProvider compraDiretaDataProvider(CompraDiretaJpaReposit
 
 ```java
 @Component                                               // DI-01
-public class CompraDiretaPublicadaIntegrationImpl implements ICompraDiretaPublicadaIntegration {
+public class NotificacaoFornecedorIntegrationImpl implements INotificacaoFornecedorIntegration {
     @Autowired private RabbitTemplate rabbitTemplate;    // DI-04
 ```
 
