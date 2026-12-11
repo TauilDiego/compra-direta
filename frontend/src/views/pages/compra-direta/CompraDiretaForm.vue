@@ -313,7 +313,8 @@ export default {
 		},
 
 		async salvar() {
-			if (!this.$refs.form.validate()) return
+			// Enter envia o formulário mesmo com o botão em loading.
+			if (this.salvando || !this.$refs.form.validate()) return
 
 			this.salvando = true
 			try {
