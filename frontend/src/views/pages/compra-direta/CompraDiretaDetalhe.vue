@@ -61,12 +61,13 @@
 				<section class="mb-8">
 					<div class="d-flex flex-wrap justify-space-between align-center mb-2">
 						<h2 class="titulo-secao">Propostas</h2>
-						<v-btn v-if="recebendoPropostas && semProposta.length > 0" outlined @click="dialogProposta = true">
+						<v-btn v-if="podeRegistrarProposta" outlined @click="dialogProposta = true">
 							<v-icon left>mdi-plus</v-icon>
 							Registrar proposta
 						</v-btn>
 					</div>
-					<div v-if="propostas.length === 0" class="vazio text--secondary">{{ textoSemPropostas }}</div>
+					<v-alert v-if="falhaPropostas" type="error" text>Não foi possível carregar as propostas. Recarregue a página.</v-alert>
+					<div v-else-if="propostas.length === 0" class="vazio text--secondary">{{ textoSemPropostas }}</div>
 					<v-simple-table v-else>
 						<thead>
 							<tr>
@@ -244,6 +245,8 @@ export default {
 			compra: null,
 			notificacoes: [],
 			propostas: [],
+			falhaNotificacoes: false,
+			falhaPropostas: false,
 			dialogPublicar: false,
 			dialogCancelar: false,
 			dialogApurar: false,
@@ -283,6 +286,10 @@ export default {
 		semProposta() {
 			const jaEnviaram = this.propostas.map((proposta) => proposta.fornecedorId)
 			return this.compra.fornecedoresConvidados.filter((fornecedor) => !jaEnviaram.includes(fornecedor.id))
+		},
+
+		podeRegistrarProposta() {
+			return this.recebendoPropostas && !this.falhaPropostas && this.semProposta.length > 0
 		},
 
 		// Quem vence é a API que diz: a tela não compara propostas.
@@ -388,6 +395,9 @@ export default {
 			if (this.aguardandoFila) {
 				return { texto: 'Aguardando a fila', icone: 'mdi-clock-outline', cor: 'deep-orange--text text--darken-4' }
 			}
+			if (this.falhaNotificacoes) {
+				return { texto: 'Não foi possível carregar', icone: 'mdi-alert-circle', cor: 'red--text text--darken-3' }
+			}
 			return { texto: 'Sem notificação', cor: 'text--secondary' }
 		},
 
@@ -395,6 +405,8 @@ export default {
 			if (this.telaFechada) return
 
 			const id = this.compraId
+			// Durante a espera só ela grava notificações: a resposta daqui pode chegar depois e ser mais antiga.
+			const filaAtualizando = this.aguardandoFila
 			const [compra, notificacoes, propostas] = await Promise.allSettled([
 				this.$store.dispatch('compraDireta/buscarPorId', id),
 				this.$store.dispatch('compraDireta/listarNotificacoes', id),
@@ -403,10 +415,13 @@ export default {
 			if (id !== this.compraId) return
 			if (compra.status === 'rejected') throw compra.reason
 
-			// Falha só nas listas não esconde a compra: o interceptor do axios já avisou do erro.
+			// Falha só nas listas não esconde a compra, mas também não pode parecer lista vazia.
 			this.compra = compra.value
-			if (notificacoes.status === 'fulfilled') this.notificacoes = notificacoes.value
-			if (propostas.status === 'fulfilled') this.propostas = propostas.value
+			this.falhaPropostas = propostas.status === 'rejected'
+			if (!this.falhaPropostas) this.propostas = propostas.value
+			if (filaAtualizando) return
+			this.falhaNotificacoes = notificacoes.status === 'rejected'
+			if (!this.falhaNotificacoes) this.notificacoes = notificacoes.value
 		},
 
 		aguardarFila() {
@@ -426,6 +441,7 @@ export default {
 				const notificacoes = await this.$store.dispatch('compraDireta/listarNotificacoes', this.compraId)
 				if (!cicloAtual()) return
 				this.notificacoes = notificacoes
+				this.falhaNotificacoes = false
 			} catch (erro) {
 				// O interceptor do axios já mostrou o erro. Insistir repetiria o aviso a cada segundo.
 				if (cicloAtual()) this.pararDeAguardarFila()
@@ -491,13 +507,11 @@ export default {
 		},
 
 		async enviarProposta(proposta) {
-			const id = this.compraId
 			this.enviandoProposta = true
 			try {
-				await this.$store.dispatch('compraDireta/registrarProposta', { id, proposta })
+				await this.$store.dispatch('compraDireta/registrarProposta', { id: this.compraId, proposta })
 				this.dialogProposta = false
-				const propostas = await this.$store.dispatch('compraDireta/listarPropostas', id)
-				if (id === this.compraId) this.propostas = propostas
+				await this.carregar()
 			} finally {
 				this.enviandoProposta = false
 			}
