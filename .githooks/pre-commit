@@ -21,5 +21,9 @@ if ! saida=$(backend/mvnw -q -B -f backend/pom.xml test 2>&1); then
     echo "[pre-commit] build ou testes falharam: commit bloqueado." >&2
     exit 1
 fi
-total=$( (cat backend/target/surefire-reports/*.txt 2>/dev/null || true) | awk -F'[ ,]+' '/Tests run/{t+=$3} END{print t+0}')
-echo "[pre-commit] $total testes passando."
+# Pulado não é "passando": sem o RabbitMQ no ar, o teste da fila é pulado (testes.md, TST-02).
+read -r passaram pulados < <( (cat backend/target/surefire-reports/*.txt 2>/dev/null || true) | awk -F'[ ,]+' '/Tests run/{t+=$3; s+=$9} END{print t-s, s+0}')
+echo "[pre-commit] $passaram testes passando."
+if (( pulados > 0 )); then
+    echo "[pre-commit] ATENÇÃO: $pulados pulados. Para testar a fila, suba o RabbitMQ: docker compose up -d"
+fi

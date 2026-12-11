@@ -15,6 +15,7 @@ arquitetura.
 | Constraint única em `notificacao_fornecedor` | o check `existePor...` sozinho deixa duplicar sob entregas concorrentes | `changelog-003` |
 | Validação da proposta pela estratégia do critério | o registro de proposta escolhia por `if` qual valor exigir. Agora cada critério valida a proposta e apura o vencedor numa classe só, com as mesmas mensagens e sem `if` no use case, e um critério sem estratégia é recusado (422) em vez de cair num ramo esquecido | `refactor(proposta)` |
 | Notificação só para compra que ainda aceita proposta | a mensagem pode esperar na fila enquanto a compra é cancelada ou homologada, e os fornecedores eram "convidados" para uma compra encerrada. O use case do consumidor agora confere o status atual (`PUBLICADA` ou `EM_JULGAMENTO`) e descarta a mensagem obsoleta com log, sem retry nem DLQ (MSG-12) | `fix(notificacao)` |
+| Teste de integração da fila | a fila só era testada em pedaços, com mocks. Agora uma mensagem real passa pelo RabbitMQ: entrega e conversão JSON, mensagem repetida sem duplicar, e falha com 3 tentativas até a DLQ. Sem broker é pulado; com ele, usa filas próprias, que apaga no fim. Sem dependência nova e sem banco | `test(notificacao)`, `FilaNotificacaoIntegracaoTest` |
 | Hooks de git versionados | testes antes de cada commit no backend, formato de mensagem do FT-05 e revisão adversarial por IA antes do push, sem dependência nova (hooks nativos em vez de husky) | `.githooks/` |
 | Demo com datas relativas | a carga original tem prazo de proposta vencido (10/2026); a demo cria tudo pela API com prazo futuro | `scripts/demo.sh` |
 | Ambiente isolado por worktree | várias frentes em paralelo sem dividir banco, fila e portas | `scripts/dev.sh` |
@@ -36,8 +37,10 @@ arquitetura.
 
 3. **Publisher confirms + `mandatory`.** Detectar mensagem não roteada ou não confirmada pelo
    broker, em vez de assumir sucesso no `convertAndSend`.
-4. **Testes de integração** com Testcontainers (Postgres e RabbitMQ reais): changesets, consultas
-   JPA, topologia e o fluxo publicar → consumir → notificação. *Adiciona dependência.*
+4. **Testes de integração com banco**, com Testcontainers (Postgres real): changesets, consultas
+   JPA, a constraint única da notificação e o fluxo da API ao registro gravado. A fila já tem teste
+   no broker do `docker compose`; subir também o RabbitMQ pelo Testcontainers evitaria que ele seja
+   pulado onde não há broker. *Adiciona dependência.*
 5. **`Clock` injetável.** `LocalDate.now()`/`LocalDateTime.now()` no domínio tornam testes de
    prazo dependentes do relógio. Injetar um `Clock` (pela factory) deixa isso determinístico.
 6. **Reprocessar a DLQ.** Hoje a mensagem fica parada na `.dlq`. Um endpoint ou rotina de

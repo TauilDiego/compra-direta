@@ -97,7 +97,7 @@ dono (FT-05).
 
 Uma tarefa só está pronta quando **tudo** abaixo é verdade, com evidência no relato final:
 
-1. `mvn test` passa, citando o total de testes (`ArquiteturaTest` incluso).
+1. `mvn test` passa, citando o total de testes e os pulados (`ArquiteturaTest` incluso).
 2. Toda classe nova com lógica tem teste no padrão de `testes.md`.
 3. Todo use case, porta ou adapter novo está registrado na factory certa (`injecao-dependencia.md`).
 4. Mudou o banco? Há **changeset novo** e o backend sobe com `ddl-auto: validate`.
