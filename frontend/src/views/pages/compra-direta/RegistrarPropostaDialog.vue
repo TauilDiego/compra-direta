@@ -1,9 +1,9 @@
 <template>
 	<v-dialog :value="value" max-width="560" :persistent="enviando" @input="$emit('input', $event)">
 		<v-card>
-			<v-card-title class="titulo-secao">Registrar proposta</v-card-title>
+			<v-card-title class="font-weight-bold">Registrar proposta</v-card-title>
 			<v-form ref="form" @submit.prevent="enviar">
-				<v-card-text class="pt-2">
+				<v-card-text class="px-6 pt-2">
 					<v-select
 						v-model="form.fornecedorId"
 						label="Fornecedor"
@@ -58,8 +58,8 @@
 				</v-card-text>
 				<v-card-actions class="px-6 pb-4">
 					<v-spacer />
-					<v-btn text :disabled="enviando" @click="$emit('input', false)">Voltar</v-btn>
-					<v-btn color="primary" depressed type="submit" :loading="enviando">Registrar proposta</v-btn>
+					<v-btn text class="px-4" :disabled="enviando" @click="$emit('input', false)">Voltar</v-btn>
+					<v-btn color="primary" depressed class="px-4" type="submit" :loading="enviando">Registrar proposta</v-btn>
 				</v-card-actions>
 			</v-form>
 		</v-card>

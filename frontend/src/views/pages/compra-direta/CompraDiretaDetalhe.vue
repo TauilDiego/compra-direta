@@ -189,7 +189,7 @@
 
 		<v-dialog v-model="dialogCancelar" max-width="500">
 			<v-card>
-				<v-card-title class="titulo-secao">Cancelar compra</v-card-title>
+				<v-card-title class="font-weight-bold">Cancelar compra</v-card-title>
 				<v-card-text class="pt-2">
 					<v-textarea
 						v-model="motivoCancelamento"
@@ -201,11 +201,12 @@
 				</v-card-text>
 				<v-card-actions class="px-6 pb-4">
 					<v-spacer />
-					<v-btn text :disabled="processando" @click="dialogCancelar = false">Voltar</v-btn>
+					<v-btn text class="px-4" :disabled="processando" @click="dialogCancelar = false">Voltar</v-btn>
 					<v-btn
 						color="red darken-3"
 						:dark="!!motivoCancelamento"
 						depressed
+						class="px-4"
 						:loading="processando"
 						:disabled="!motivoCancelamento"
 						@click="confirmarCancelar"
@@ -229,6 +230,10 @@ import { STATUS_NOTIFICACAO } from '@/core/constants/status-notificacao'
 import { TIPO_FORNECEDOR_LABELS } from '@/core/constants/tipo-fornecedor'
 import { formatarMoeda, formatarData, formatarDataHora, formatarNumero } from '@/core/utils/formatadores'
 
+// As notificações são gravadas pelo consumidor da fila, depois que a API já respondeu à publicação.
+const INTERVALO_NOTIFICACOES_MS = 1000
+const LIMITE_NOTIFICACOES_MS = 15000
+
 export default {
 	name: 'CompraDiretaDetalhe',
 
@@ -243,6 +248,7 @@ export default {
 			dialogCancelar: false,
 			dialogApurar: false,
 			dialogProposta: false,
+			aguardandoFila: false,
 			processando: false,
 			enviandoProposta: false,
 			motivoCancelamento: '',
@@ -332,8 +338,21 @@ export default {
 		},
 	},
 
+	watch: {
+		compraId() {
+			this.pararDeAguardarFila()
+			this.compra = null
+			this.carregar()
+		},
+	},
+
 	created() {
 		this.carregar()
+	},
+
+	beforeDestroy() {
+		this.telaFechada = true
+		this.pararDeAguardarFila()
 	},
 
 	methods: {
@@ -349,7 +368,7 @@ export default {
 			const notificacao = this.notificacoes.find((item) => item.fornecedorId === fornecedorId)
 			if (notificacao && notificacao.status === STATUS_NOTIFICACAO.FALHA) {
 				return {
-					texto: `Falha na notificação em ${formatarDataHora(notificacao.dataEnvio)}`,
+					texto: `Falha em ${formatarDataHora(notificacao.dataEnvio)}`,
 					icone: 'mdi-alert-circle',
 					cor: 'red--text text--darken-3',
 				}
@@ -364,21 +383,79 @@ export default {
 			if (this.compra.status === STATUS.RASCUNHO) {
 				return { texto: 'Será notificado na publicação', cor: 'text--secondary' }
 			}
+			if (this.aguardandoFila) {
+				return { texto: 'Aguardando a fila', icone: 'mdi-clock-outline', cor: 'deep-orange--text text--darken-4' }
+			}
 			return { texto: 'Sem notificação', cor: 'text--secondary' }
 		},
 
 		async carregar() {
-			this.compra = await this.$store.dispatch('compraDireta/buscarPorId', this.compraId)
-			this.notificacoes = await this.$store.dispatch('compraDireta/listarNotificacoes', this.compraId)
-			this.propostas = await this.$store.dispatch('compraDireta/listarPropostas', this.compraId)
+			if (this.telaFechada) return
+
+			const id = this.compraId
+			const [compra, notificacoes, propostas] = await Promise.all([
+				this.$store.dispatch('compraDireta/buscarPorId', id),
+				this.$store.dispatch('compraDireta/listarNotificacoes', id),
+				this.$store.dispatch('compraDireta/listarPropostas', id),
+			])
+			if (id !== this.compraId) return
+
+			this.compra = compra
+			this.notificacoes = notificacoes
+			this.propostas = propostas
+		},
+
+		aguardarFila() {
+			this.pararDeAguardarFila()
+			if (this.todosNotificados()) return
+
+			this.aguardandoFila = true
+			this.limiteFila = Date.now() + LIMITE_NOTIFICACOES_MS
+			this.timerFila = setTimeout(this.buscarNotificacoes, INTERVALO_NOTIFICACOES_MS)
+		},
+
+		async buscarNotificacoes() {
+			const timer = this.timerFila
+			// Se a espera parou ou recomeçou durante a requisição, a resposta é de um ciclo antigo.
+			const cicloAtual = () => this.aguardandoFila && this.timerFila === timer
+			try {
+				const notificacoes = await this.$store.dispatch('compraDireta/listarNotificacoes', this.compraId)
+				if (!cicloAtual()) return
+				this.notificacoes = notificacoes
+			} catch (erro) {
+				// O interceptor do axios já mostrou o erro. Insistir repetiria o aviso a cada segundo.
+				if (cicloAtual()) this.pararDeAguardarFila()
+				return
+			}
+
+			if (this.todosNotificados() || Date.now() >= this.limiteFila) {
+				this.pararDeAguardarFila()
+				return
+			}
+			this.timerFila = setTimeout(this.buscarNotificacoes, INTERVALO_NOTIFICACOES_MS)
+		},
+
+		pararDeAguardarFila() {
+			clearTimeout(this.timerFila)
+			this.timerFila = null
+			this.aguardandoFila = false
+		},
+
+		todosNotificados() {
+			return this.compra.fornecedoresConvidados.every((fornecedor) =>
+				this.notificacoes.some((notificacao) => notificacao.fornecedorId === fornecedor.id)
+			)
 		},
 
 		async confirmarPublicar() {
+			const id = this.compraId
 			this.processando = true
 			try {
-				await this.$store.dispatch('compraDireta/publicar', this.compraId)
+				await this.$store.dispatch('compraDireta/publicar', id)
 				this.dialogPublicar = false
 				await this.carregar()
+				// A pessoa pode ter saído da tela ou trocado de compra enquanto a API respondia.
+				if (!this.telaFechada && id === this.compraId) this.aguardarFila()
 			} finally {
 				this.processando = false
 			}
@@ -389,6 +466,7 @@ export default {
 			try {
 				await this.$store.dispatch('compraDireta/apurarVencedor', this.compraId)
 				this.dialogApurar = false
+				this.pararDeAguardarFila()
 				await this.carregar()
 			} finally {
 				this.processando = false
@@ -400,6 +478,7 @@ export default {
 			try {
 				await this.$store.dispatch('compraDireta/cancelar', { id: this.compraId, motivo: this.motivoCancelamento })
 				this.dialogCancelar = false
+				this.pararDeAguardarFila()
 				this.motivoCancelamento = ''
 				await this.carregar()
 			} finally {
