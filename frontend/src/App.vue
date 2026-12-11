@@ -30,7 +30,8 @@
 			</v-container>
 		</v-main>
 
-		<v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="6000">
+		<!-- A chave muda a cada erro: sem isso, um aviso novo herda o tempo que restava do anterior. -->
+		<v-snackbar :key="snackbar.id" v-model="snackbar.show" :color="snackbar.color" timeout="6000">
 			{{ snackbar.text }}
 			<template #action="{ attrs }">
 				<v-btn text v-bind="attrs" @click="snackbar.show = false">Fechar</v-btn>
@@ -52,6 +53,7 @@ export default {
 				{ titulo: 'Fornecedores', icone: 'mdi-domain', rota: '/fornecedores' },
 			],
 			snackbar: {
+				id: 0,
 				show: false,
 				text: '',
 				color: 'error',
@@ -69,7 +71,7 @@ export default {
 
 	methods: {
 		exibirErro(mensagem) {
-			this.snackbar = { show: true, text: mensagem, color: 'error' }
+			this.snackbar = { id: this.snackbar.id + 1, show: true, text: mensagem, color: 'error' }
 		},
 	},
 }
