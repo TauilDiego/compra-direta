@@ -444,7 +444,10 @@ export default {
 				this.falhaNotificacoes = false
 			} catch (erro) {
 				// O interceptor do axios já mostrou o erro. Insistir repetiria o aviso a cada segundo.
-				if (cicloAtual()) this.pararDeAguardarFila()
+				if (cicloAtual()) {
+					this.falhaNotificacoes = true
+					this.pararDeAguardarFila()
+				}
 				return
 			}
 
