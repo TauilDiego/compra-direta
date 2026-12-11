@@ -472,6 +472,9 @@ export default {
 		},
 
 		async confirmarPublicar() {
+			// O teclado aciona o botão mesmo em loading: sem a trava, Enter repetido envia de novo.
+			if (this.processando) return
+
 			const id = this.compraId
 			this.processando = true
 			try {
@@ -486,6 +489,8 @@ export default {
 		},
 
 		async confirmarApurar() {
+			if (this.processando) return
+
 			this.processando = true
 			try {
 				await this.$store.dispatch('compraDireta/apurarVencedor', this.compraId)
@@ -498,6 +503,8 @@ export default {
 		},
 
 		async confirmarCancelar() {
+			if (this.processando) return
+
 			this.processando = true
 			try {
 				await this.$store.dispatch('compraDireta/cancelar', { id: this.compraId, motivo: this.motivoCancelamento })
