@@ -1,7 +1,7 @@
 <template>
 	<v-app>
 		<v-navigation-drawer app permanent dark color="primary" width="240" :mini-variant="$vuetify.breakpoint.smAndDown">
-			<v-list-item class="my-3">
+			<v-list-item class="my-3" :class="{ 'px-2': $vuetify.breakpoint.smAndDown }">
 				<v-list-item-avatar tile size="40" class="mr-3">
 					<v-img src="/logo.svg" alt="" />
 				</v-list-item-avatar>

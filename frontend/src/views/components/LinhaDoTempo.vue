@@ -80,7 +80,7 @@ export default {
 
 .etapa {
 	display: flex;
-	flex: 1 1 260px;
+	flex: 1 1 auto;
 	align-items: center;
 	gap: 14px;
 }
@@ -103,5 +103,15 @@ export default {
 	height: 3px;
 	min-width: 16px;
 	border-radius: 2px;
+}
+
+@media (max-width: 720px) {
+	.linha-do-tempo {
+		flex-direction: column;
+	}
+
+	.trilho {
+		display: none;
+	}
 }
 </style>
