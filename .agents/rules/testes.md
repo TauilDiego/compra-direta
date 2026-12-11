@@ -11,7 +11,16 @@ Verificação automática: `ConvencaoDeTestesTest` (TST-03).
 - **TST-02 · Unitário, sem Spring.** Teste de use case, extended use case, estratégia e adapter
   DEVE ser unitário: `@ExtendWith(MockitoExtension.class)` quando há mock, nada de
   `@SpringBootTest`, banco ou broker. O objeto testado é montado no `@BeforeEach setUp()` pelo
-  mesmo builder ou construtor que a factory usa.
+  mesmo builder ou construtor que a factory usa. **Exceção: teste de integração da fila**, que pode
+  subir um contexto Spring e usar o RabbitMQ real, como o `FilaNotificacaoIntegracaoTest` (na raiz
+  do pacote, porque atravessa camadas). Ele DEVE:
+  - ser **pulado**, e não falhar, sem broker (`@RabbitAvailable`, do `spring-rabbit-test`);
+  - usar **filas e exchanges próprias**, com nome aleatório, e apagá-las no `@AfterAll`: o backend
+    pode estar no ar consumindo as filas de verdade;
+  - rodar **sem banco**: contexto só com as classes do fluxo e data providers simulados;
+  - usar a configuração **real** (`RabbitMQConfig`, `application.yml`), nunca uma cópia;
+  - esperar por condição com prazo (`Mockito.timeout`, `RabbitTemplate.receive(fila, prazo)`), sem
+    `Thread.sleep`.
 - **TST-03 · Nome.** Método de teste DEVE seguir `deve<Comportamento>Quando<Cenario>Test`, como em
   `deveLancarNegocioExceptionQuandoCompraNaoEstaEmRascunhoTest`.
 - **TST-04 · AAA por linha em branco.** Arrange, Act e Assert separados por **uma linha em branco**,

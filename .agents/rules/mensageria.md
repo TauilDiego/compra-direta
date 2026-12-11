@@ -72,6 +72,7 @@ Leia quando: mexer em topologia, produtor, consumidor, retry ou DLQ.
 | Consumidor fino | `adapter/entrypoint/consumer/compradireta/CompraDiretaPublicadaConsumer` |
 | Regra idempotente e revalidação do status (MSG-12) | `domain/usecase/notificacao/registrar/RegistrarNotificacoesPublicacaoUseCase` |
 | Constraint única | `changelog-003-notificacao-idempotencia.xml` |
+| Teste do fluxo no broker real (TST-02) | `FilaNotificacaoIntegracaoTest`: da porta à notificação, idempotência da MSG-10 (só a camada 1), 3 tentativas e DLQ |
 
 **Contrato da mensagem:** mora com o produtor (`adapter/gateway/integration/<assunto>/`), e o
 consumidor o importa. Num sistema distribuído cada lado teria a sua cópia. Aqui produtor e
