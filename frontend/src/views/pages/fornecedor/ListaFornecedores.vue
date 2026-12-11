@@ -1,37 +1,38 @@
 <template>
 	<div>
-		<h1 class="text-h5 mb-4">Fornecedores</h1>
+		<h1 class="titulo-pagina mb-6">Fornecedores</h1>
 
-		<v-data-table :headers="headers" :items="itens" :loading="carregando" item-key="id" class="elevation-1">
+		<v-data-table :headers="headers" :items="itens" :loading="carregando" item-key="id">
 			<template #item.tipoFornecedor="{ item }">
 				{{ tipoFornecedorLabels[item.tipoFornecedor] }}
 			</template>
 			<template #item.ativo="{ item }">
-				<v-chip :color="item.ativo ? 'green' : 'red'" dark small>
-					{{ item.ativo ? 'Sim' : 'Não' }}
-				</v-chip>
+				<EtiquetaCor :cor="item.ativo ? 'green' : 'red'">{{ item.ativo ? 'Sim' : 'Não' }}</EtiquetaCor>
 			</template>
 		</v-data-table>
 	</div>
 </template>
 
 <script>
+import EtiquetaCor from '@/views/components/EtiquetaCor.vue'
 import { TIPO_FORNECEDOR_LABELS } from '@/core/constants/tipo-fornecedor'
 
 export default {
 	name: 'ListaFornecedores',
+
+	components: { EtiquetaCor },
 
 	data() {
 		return {
 			carregando: false,
 			tipoFornecedorLabels: TIPO_FORNECEDOR_LABELS,
 			headers: [
-				{ text: 'Razão Social', value: 'razaoSocial' },
-				{ text: 'CPF/CNPJ', value: 'cpfCnpj' },
-				{ text: 'Tipo', value: 'tipoFornecedor' },
+				{ text: 'Razão social', value: 'razaoSocial', cellClass: 'py-3' },
+				{ text: 'CPF/CNPJ', value: 'cpfCnpj', cellClass: 'text-no-wrap' },
+				{ text: 'Tipo', value: 'tipoFornecedor', cellClass: 'py-3' },
 				{ text: 'E-mail', value: 'email' },
-				{ text: 'Telefone', value: 'telefone' },
-				{ text: 'Ativo', value: 'ativo' },
+				{ text: 'Telefone', value: 'telefone', cellClass: 'text-no-wrap' },
+				{ text: 'Ativo', value: 'ativo', class: 'text-no-wrap' },
 			],
 		}
 	},
