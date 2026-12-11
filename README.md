@@ -10,18 +10,18 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.2.5-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 3.2.5">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
-  <img src="https://img.shields.io/badge/RabbitMQ-3.13-FF6600?logo=rabbitmq&logoColor=white" alt="RabbitMQ 3.13">
-  <img src="https://img.shields.io/badge/Liquibase-migrations-2962FF?logo=liquibase&logoColor=white" alt="Liquibase">
+  <img src="https://img.shields.io/badge/Java-17-0D47A1?logo=openjdk&logoColor=white" alt="Java 17">
+  <img src="https://img.shields.io/badge/Spring_Boot-3.2.5-0D47A1?logo=springboot&logoColor=white" alt="Spring Boot 3.2.5">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-0D47A1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
+  <img src="https://img.shields.io/badge/RabbitMQ-3.13-0D47A1?logo=rabbitmq&logoColor=white" alt="RabbitMQ 3.13">
+  <img src="https://img.shields.io/badge/Liquibase-migrations-0D47A1?logo=liquibase&logoColor=white" alt="Liquibase">
   <br>
-  <img src="https://img.shields.io/badge/Vue-2.6-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 2.6">
-  <img src="https://img.shields.io/badge/Vuetify-2.6-1867C0?logo=vuetify&logoColor=white" alt="Vuetify 2.6">
-  <img src="https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 22">
-  <img src="https://img.shields.io/badge/JUnit_5-Mockito-25A162?logo=junit5&logoColor=white" alt="JUnit 5 e Mockito">
-  <img src="https://img.shields.io/badge/ArchUnit-1.3-0f766e" alt="ArchUnit 1.3">
-  <a href="AGENTS.md"><img src="https://img.shields.io/badge/contexto_para_IA-AGENTS.md-db2777?logo=claude&logoColor=white" alt="Contexto para IA: AGENTS.md"></a>
+  <img src="https://img.shields.io/badge/Vue-2.6-1976D2?logo=vuedotjs&logoColor=white" alt="Vue 2.6">
+  <img src="https://img.shields.io/badge/Vuetify-2.6-1976D2?logo=vuetify&logoColor=white" alt="Vuetify 2.6">
+  <img src="https://img.shields.io/badge/Node-22-1976D2?logo=nodedotjs&logoColor=white" alt="Node 22">
+  <img src="https://img.shields.io/badge/JUnit_5-Mockito-1976D2?logo=junit5&logoColor=white" alt="JUnit 5 e Mockito">
+  <img src="https://img.shields.io/badge/ArchUnit-1.3-1976D2" alt="ArchUnit 1.3">
+  <a href="AGENTS.md"><img src="https://img.shields.io/badge/contexto_para_IA-AGENTS.md-1976D2?logo=claude&logoColor=white" alt="Contexto para IA: AGENTS.md"></a>
 </p>
 
 <p align="center">
@@ -47,6 +47,7 @@ A modalidade define o critério de julgamento e quantos fornecedores precisam se
 | Inexigibilidade | `NAO_SE_APLICA` | exatamente 1 (fonte exclusiva) | só o prazo de entrega |
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#e3f2fd', 'primaryTextColor': '#0d47a1', 'primaryBorderColor': '#1976d2', 'lineColor': '#1976d2', 'transitionLabelColor': '#0d47a1', 'edgeLabelBackground': '#e3f2fd'}}}%%
 stateDiagram-v2
     direction LR
     [*] --> RASCUNHO
@@ -115,8 +116,9 @@ um `@Service` no domínio ou um import de `adapter` quebra o build.
 ### Notificação de publicação
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#e3f2fd', 'primaryTextColor': '#0d47a1', 'primaryBorderColor': '#1976d2', 'lineColor': '#1976d2', 'signalColor': '#1976d2', 'signalTextColor': '#1976d2', 'loopTextColor': '#1976d2', 'labelBoxBkgColor': '#e3f2fd', 'labelTextColor': '#0d47a1', 'noteBkgColor': '#e3f2fd', 'noteTextColor': '#0d47a1', 'noteBorderColor': '#1976d2'}}}%%
 sequenceDiagram
-    actor Usuario as Usuário
+    participant Usuario as Usuário
     participant Pub as PublicarCompraDireta
     participant DB as PostgreSQL
     participant MQ as RabbitMQ

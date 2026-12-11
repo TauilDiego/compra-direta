@@ -1,0 +1,36 @@
+/* Fonte no próprio projeto: a tela não depende de internet para carregá-la (licença OFL ao lado do arquivo). */
+@font-face {
+	font-family: 'Figtree';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('../assets/fonts/figtree/figtree-latin-variavel.woff2') format('woff2');
+}
+
+.v-application {
+	font-family: 'Figtree', system-ui, sans-serif;
+}
+
+.v-application .v-btn {
+	text-transform: none;
+	letter-spacing: 0;
+	font-weight: 600;
+}
+
+.v-application .v-data-table {
+	font-variant-numeric: tabular-nums;
+}
+
+.titulo-pagina {
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.titulo-secao {
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}

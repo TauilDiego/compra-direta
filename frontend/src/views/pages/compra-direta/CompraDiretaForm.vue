@@ -1,20 +1,26 @@
 <template>
 	<div>
-		<h1 class="text-h5 mb-4">{{ editando ? 'Editar Compra Direta' : 'Nova Compra Direta' }}</h1>
+		<v-btn text color="primary" class="voltar mb-2" :to="voltarPara" exact>
+			<v-icon left>mdi-chevron-left</v-icon>
+			{{ editando ? 'Detalhe da compra' : 'Compras diretas' }}
+		</v-btn>
+
+		<h1 class="titulo-pagina mb-6">{{ editando ? 'Editar compra' : 'Nova compra' }}</h1>
 
 		<v-form ref="form" v-model="formValido" @submit.prevent="salvar">
-			<v-card class="mb-4">
-				<v-card-title>Dados Gerais</v-card-title>
+			<v-card outlined class="mb-6">
+				<v-card-title class="titulo-secao">Dados gerais</v-card-title>
 				<v-card-text>
-					<v-row>
+					<v-row dense>
 						<v-col cols="12">
-							<v-text-field v-model="form.objeto" label="Objeto" :rules="[regras.obrigatorio]" required />
+							<v-text-field v-model="form.objeto" label="Objeto" outlined :rules="[regras.obrigatorio]" required />
 						</v-col>
 						<v-col cols="12">
-							<v-textarea v-model="form.justificativa" label="Justificativa" :rules="[regras.obrigatorio]" required rows="3" />
+							<v-textarea v-model="form.justificativa" label="Justificativa" outlined :rules="[regras.obrigatorio]" required rows="3" />
 						</v-col>
 						<v-col cols="12" sm="6">
 							<v-select
+								outlined
 								v-model="form.modalidade"
 								label="Modalidade"
 								:items="opcoesModalidade"
@@ -25,8 +31,9 @@
 						</v-col>
 						<v-col cols="12" sm="6">
 							<v-select
+								outlined
 								v-model="form.criterioJulgamento"
-								label="Critério de Julgamento"
+								label="Critério de julgamento"
 								:items="opcoesCriterio"
 								:disabled="criterioDesabilitado"
 								:rules="[regras.obrigatorio]"
@@ -35,8 +42,9 @@
 						</v-col>
 						<v-col cols="12" sm="6">
 							<v-select
+								outlined
 								v-model="form.unidadeCompradoraId"
-								label="Unidade Compradora"
+								label="Unidade compradora"
 								:items="unidadesCompradoras"
 								item-text="nome"
 								item-value="id"
@@ -46,8 +54,9 @@
 						</v-col>
 						<v-col cols="12" sm="6">
 							<v-select
+								outlined
 								v-model="form.categoriaCompraId"
-								label="Categoria de Compra"
+								label="Categoria de compra"
 								:items="categoriasCompra"
 								item-text="nome"
 								item-value="id"
@@ -56,13 +65,14 @@
 							/>
 						</v-col>
 						<v-col cols="12" sm="6">
-							<v-text-field v-model="form.dataAbertura" type="date" label="Data de Abertura" :rules="[regras.obrigatorio]" required />
+							<v-text-field v-model="form.dataAbertura" type="date" label="Data de abertura" outlined :rules="[regras.obrigatorio]" required />
 						</v-col>
 						<v-col cols="12" sm="6">
 							<v-text-field
+								outlined
 								v-model="form.dataLimitePropostas"
 								type="date"
-								label="Data Limite para Propostas"
+								label="Data limite para propostas"
 								:rules="[regras.obrigatorio]"
 								required
 							/>
@@ -71,25 +81,26 @@
 				</v-card-text>
 			</v-card>
 
-			<v-card class="mb-4">
-				<v-card-title class="d-flex justify-space-between align-center">
+			<v-card outlined class="mb-6">
+				<v-card-title class="titulo-secao d-flex justify-space-between align-center">
 					Itens
-					<v-btn small color="primary" @click="adicionarItem">
+					<v-btn outlined color="primary" @click="adicionarItem">
 						<v-icon left small>mdi-plus</v-icon>
-						Adicionar Item
+						Adicionar item
 					</v-btn>
 				</v-card-title>
 				<v-card-text>
-					<v-row v-for="(item, index) in form.itens" :key="index" align="center">
-						<v-col cols="12" sm="4">
-							<v-text-field v-model="item.descricao" label="Descrição" :rules="[regras.obrigatorio]" required />
+					<v-row v-for="(item, index) in form.itens" :key="index" dense>
+						<v-col cols="12" sm="3">
+							<v-text-field v-model="item.descricao" label="Descrição" outlined :rules="[regras.obrigatorio]" required />
 						</v-col>
 						<v-col cols="6" sm="2">
-							<v-text-field v-model="item.unidadeMedida" label="Unidade" :rules="[regras.obrigatorio]" required />
+							<v-text-field v-model="item.unidadeMedida" label="Unidade" outlined :rules="[regras.obrigatorio]" required />
 						</v-col>
 						<v-col cols="6" sm="2">
 							<v-text-field
-								v-model.number="item.quantidade"
+								outlined
+								v-model="item.quantidade"
 								type="number"
 								min="0"
 								label="Quantidade"
@@ -99,34 +110,36 @@
 						</v-col>
 						<v-col cols="6" sm="2">
 							<v-text-field
-								v-model.number="item.valorUnitarioEstimado"
+								outlined
+								v-model="item.valorUnitarioEstimado"
 								type="number"
 								min="0"
 								step="0.01"
-								label="Valor Unitário"
+								label="Valor unitário"
 								:rules="[regras.obrigatorio]"
 								required
 							/>
 						</v-col>
-						<v-col cols="4" sm="1" class="text-right">
+						<v-col cols="4" sm="2" class="text-right text-no-wrap text--primary pt-5">
 							{{ formatarMoeda(valorTotalItem(item)) }}
 						</v-col>
-						<v-col cols="2" sm="1" class="text-right">
-							<v-btn icon small :disabled="form.itens.length === 1" @click="removerItem(index)">
-								<v-icon small>mdi-delete</v-icon>
+						<v-col cols="2" sm="1" class="text-right pt-3">
+							<v-btn icon aria-label="Remover item" :disabled="form.itens.length === 1" @click="removerItem(index)">
+								<v-icon>mdi-delete</v-icon>
 							</v-btn>
 						</v-col>
 					</v-row>
 					<v-row>
-						<v-col cols="12" class="text-right text-h6">Valor Estimado Total: {{ formatarMoeda(valorEstimadoTotal) }}</v-col>
+						<v-col cols="12" class="titulo-secao text--primary text-right">Valor estimado total: {{ formatarMoeda(valorEstimadoTotal) }}</v-col>
 					</v-row>
 				</v-card-text>
 			</v-card>
 
-			<v-card class="mb-4">
-				<v-card-title>Fornecedores Convidados</v-card-title>
+			<v-card outlined class="mb-6">
+				<v-card-title class="titulo-secao">Fornecedores convidados</v-card-title>
 				<v-card-text>
 					<v-select
+						outlined
 						v-model="form.fornecedoresConvidadosIds"
 						label="Fornecedores"
 						:items="fornecedores"
@@ -142,8 +155,8 @@
 			</v-card>
 
 			<div class="d-flex justify-end">
-				<v-btn text class="mr-2" :to="voltarPara">Cancelar</v-btn>
-				<v-btn color="primary" type="submit" :loading="salvando">Salvar</v-btn>
+				<v-btn text large class="mr-2" :to="voltarPara" exact>Cancelar</v-btn>
+				<v-btn color="primary" depressed large type="submit" :loading="salvando">Salvar</v-btn>
 			</div>
 		</v-form>
 	</div>
@@ -300,11 +313,19 @@ export default {
 		},
 
 		async salvar() {
-			if (!this.$refs.form.validate()) return
+			// Enter envia o formulário mesmo com o botão em loading.
+			if (this.salvando || !this.$refs.form.validate()) return
 
 			this.salvando = true
 			try {
-				const dados = { ...this.form }
+				// A conversão fica aqui, e não em v-model.number: no Chrome em português, ela reescrevia o campo
+				// no meio da digitação com ponto, e 10.05 virava 105.
+				const itens = this.form.itens.map((item) => ({
+					...item,
+					quantidade: Number(item.quantidade),
+					valorUnitarioEstimado: Number(item.valorUnitarioEstimado),
+				}))
+				const dados = { ...this.form, itens }
 				if (this.editando) {
 					await this.$store.dispatch('compraDireta/atualizar', { id: this.compraId, dados })
 					this.$router.push(`/compras-diretas/${this.compraId}`)
@@ -319,3 +340,9 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+.voltar {
+	margin-left: -16px;
+}
+</style>
