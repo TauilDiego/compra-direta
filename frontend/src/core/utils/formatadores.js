@@ -16,3 +16,7 @@ export function formatarDataHora(data) {
 	if (!partes[1]) return dataFormatada
 	return `${dataFormatada} ${partes[1].substring(0, 5)}`
 }
+
+export function formatarNumero(valor) {
+	return (Number(valor) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 4 })
+}
