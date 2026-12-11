@@ -103,7 +103,8 @@ export default {
 
 	methods: {
 		enviar() {
-			if (!this.$refs.form.validate()) return
+			// Enter envia o formulário mesmo com o botão em loading.
+			if (this.enviando || !this.$refs.form.validate()) return
 
 			const proposta = {
 				fornecedorId: this.form.fornecedorId,

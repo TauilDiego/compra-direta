@@ -342,6 +342,8 @@ export default {
 		compraId() {
 			this.pararDeAguardarFila()
 			this.compra = null
+			this.notificacoes = []
+			this.propostas = []
 			this.carregar()
 		},
 	},
@@ -393,16 +395,18 @@ export default {
 			if (this.telaFechada) return
 
 			const id = this.compraId
-			const [compra, notificacoes, propostas] = await Promise.all([
+			const [compra, notificacoes, propostas] = await Promise.allSettled([
 				this.$store.dispatch('compraDireta/buscarPorId', id),
 				this.$store.dispatch('compraDireta/listarNotificacoes', id),
 				this.$store.dispatch('compraDireta/listarPropostas', id),
 			])
 			if (id !== this.compraId) return
+			if (compra.status === 'rejected') throw compra.reason
 
-			this.compra = compra
-			this.notificacoes = notificacoes
-			this.propostas = propostas
+			// Falha só nas listas não esconde a compra: o interceptor do axios já avisou do erro.
+			this.compra = compra.value
+			if (notificacoes.status === 'fulfilled') this.notificacoes = notificacoes.value
+			if (propostas.status === 'fulfilled') this.propostas = propostas.value
 		},
 
 		aguardarFila() {
@@ -487,11 +491,13 @@ export default {
 		},
 
 		async enviarProposta(proposta) {
+			const id = this.compraId
 			this.enviandoProposta = true
 			try {
-				await this.$store.dispatch('compraDireta/registrarProposta', { id: this.compraId, proposta })
+				await this.$store.dispatch('compraDireta/registrarProposta', { id, proposta })
 				this.dialogProposta = false
-				await this.carregar()
+				const propostas = await this.$store.dispatch('compraDireta/listarPropostas', id)
+				if (id === this.compraId) this.propostas = propostas
 			} finally {
 				this.enviandoProposta = false
 			}
