@@ -87,6 +87,11 @@ import { formatarMoeda, formatarData } from '@/core/utils/formatadores'
 
 const TODAS = 'TODAS'
 
+// "manutencao" encontra "Manutenção".
+function normalizar(texto) {
+	return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
 export default {
 	name: 'ListaComprasDiretas',
 
@@ -134,11 +139,11 @@ export default {
 		},
 
 		itensFiltrados() {
-			const texto = (this.busca || '').trim().toLowerCase()
+			const texto = normalizar(this.busca || '').trim()
 			return this.itens.filter(
 				(item) =>
 					(this.filtro === TODAS || item.status === this.filtro) &&
-					`${item.numero} ${item.objeto}`.toLowerCase().includes(texto)
+					normalizar(`${item.numero} ${item.objeto}`).includes(texto)
 			)
 		},
 	},
@@ -154,7 +159,8 @@ export default {
 	},
 
 	created() {
-		this.carregar()
+		// Com o return, o Vue captura a falha. Sem ele, a rejeição solta cobre a tela com o overlay do dev-server.
+		return this.carregar()
 	},
 
 	methods: {

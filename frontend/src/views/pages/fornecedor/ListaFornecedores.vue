@@ -44,7 +44,8 @@ export default {
 	},
 
 	created() {
-		this.carregar()
+		// Com o return, o Vue captura a falha. Sem ele, a rejeição solta cobre a tela com o overlay do dev-server.
+		return this.carregar()
 	},
 
 	methods: {

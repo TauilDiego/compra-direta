@@ -351,12 +351,13 @@ export default {
 			this.compra = null
 			this.notificacoes = []
 			this.propostas = []
-			this.carregar()
+			return this.carregar()
 		},
 	},
 
 	created() {
-		this.carregar()
+		// Com o return, o Vue captura a falha. Sem ele, a rejeição solta cobre a tela com o overlay do dev-server.
+		return this.carregar()
 	},
 
 	beforeDestroy() {
@@ -538,6 +539,8 @@ export default {
 
 .cabecalho-texto {
 	flex: 1 1 420px;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .acoes {
@@ -593,6 +596,7 @@ export default {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 14px 16px;
+	overflow-wrap: anywhere;
 }
 
 .dado-largo {
