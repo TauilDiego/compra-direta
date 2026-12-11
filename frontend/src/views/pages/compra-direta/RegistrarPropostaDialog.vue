@@ -17,7 +17,7 @@
 					<v-row>
 						<v-col v-if="criterio === CRITERIO.MENOR_PRECO" cols="12" sm="6" class="py-0">
 							<v-text-field
-								v-model.number="form.valorProposto"
+								v-model="form.valorProposto"
 								type="number"
 								min="0"
 								step="0.01"
@@ -30,7 +30,7 @@
 						</v-col>
 						<v-col v-if="criterio === CRITERIO.MAIOR_DESCONTO" cols="12" sm="6" class="py-0">
 							<v-text-field
-								v-model.number="form.percentualDesconto"
+								v-model="form.percentualDesconto"
 								type="number"
 								min="0"
 								max="100"
@@ -106,15 +106,16 @@ export default {
 			// Enter envia o formulário mesmo com o botão em loading.
 			if (this.enviando || !this.$refs.form.validate()) return
 
+			// Number() aqui, e não v-model.number: no Chrome em português, digitar 10.05 virava 105.
 			const proposta = {
 				fornecedorId: this.form.fornecedorId,
 				prazoEntregaDias: this.form.prazoEntregaDias,
 			}
 			if (this.criterio === CRITERIO.MENOR_PRECO) {
-				proposta.valorProposto = this.form.valorProposto
+				proposta.valorProposto = Number(this.form.valorProposto)
 			}
 			if (this.criterio === CRITERIO.MAIOR_DESCONTO) {
-				proposta.percentualDesconto = this.form.percentualDesconto
+				proposta.percentualDesconto = Number(this.form.percentualDesconto)
 			}
 			this.$emit('enviar', proposta)
 		},

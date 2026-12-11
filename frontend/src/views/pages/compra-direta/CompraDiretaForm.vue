@@ -100,7 +100,7 @@
 						<v-col cols="6" sm="2">
 							<v-text-field
 								outlined
-								v-model.number="item.quantidade"
+								v-model="item.quantidade"
 								type="number"
 								min="0"
 								label="Quantidade"
@@ -111,7 +111,7 @@
 						<v-col cols="6" sm="2">
 							<v-text-field
 								outlined
-								v-model.number="item.valorUnitarioEstimado"
+								v-model="item.valorUnitarioEstimado"
 								type="number"
 								min="0"
 								step="0.01"
@@ -318,7 +318,14 @@ export default {
 
 			this.salvando = true
 			try {
-				const dados = { ...this.form }
+				// A conversão fica aqui, e não em v-model.number: no Chrome em português, ela reescrevia o campo
+				// no meio da digitação com ponto, e 10.05 virava 105.
+				const itens = this.form.itens.map((item) => ({
+					...item,
+					quantidade: Number(item.quantidade),
+					valorUnitarioEstimado: Number(item.valorUnitarioEstimado),
+				}))
+				const dados = { ...this.form, itens }
 				if (this.editando) {
 					await this.$store.dispatch('compraDireta/atualizar', { id: this.compraId, dados })
 					this.$router.push(`/compras-diretas/${this.compraId}`)
